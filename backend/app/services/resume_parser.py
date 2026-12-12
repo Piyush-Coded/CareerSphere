@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import re
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,13 @@ from pypdf import PdfReader
 logger = logging.getLogger(__name__)
 
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md"}
+MAX_PDF_PAGES = 20
+MAX_EXTRACTED_CHARS = 200_000
+MAX_DOCX_ENTRIES = 2_000
+MAX_DOCX_ENTRY_BYTES = 10 * 1024 * 1024
+MAX_DOCX_UNCOMPRESSED_BYTES = 30 * 1024 * 1024
+MAX_DOCX_COMPRESSION_RATIO = 100
+REQUIRED_DOCX_ENTRIES = {"[Content_Types].xml", "word/document.xml"}
 EXTENSION_MIME = {
     ".pdf": "application/pdf",
     ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -251,7 +259,17 @@ def _extract_pdf(path: Path) -> str:
                 reader.decrypt("")
             except Exception as exc:
                 raise ResumeParseError("The PDF is password protected") from exc
-        pages = [page.extract_text() or "" for page in reader.pages]
+        page_count = len(reader.pages)
+        if page_count > MAX_PDF_PAGES:
+            raise ResumeParseError(f"The PDF has too many pages (maximum {MAX_PDF_PAGES})")
+        pages: list[str] = []
+        total_chars = 0
+        for page in reader.pages:
+            text = page.extract_text() or ""
+            pages.append(text)
+            total_chars += len(text)
+            if total_chars >= MAX_EXTRACTED_CHARS:
+                break
     except ResumeParseError:
         raise
     except Exception as exc:
@@ -259,13 +277,57 @@ def _extract_pdf(path: Path) -> str:
     return "\n".join(pages)
 
 
+def _validate_docx_archive(path: Path) -> None:
+    """Reject ZIP bombs and files that are not actually DOCX packages."""
+    try:
+        with zipfile.ZipFile(path) as archive:
+            infos = archive.infolist()
+            if len(infos) > MAX_DOCX_ENTRIES:
+                raise ResumeParseError("The DOCX contains too many archive entries")
+            names = set()
+            total_uncompressed = 0
+            for info in infos:
+                names.add(info.filename)
+                if info.flag_bits & 0x1:
+                    raise ResumeParseError("Encrypted DOCX files are not supported")
+                if info.file_size > MAX_DOCX_ENTRY_BYTES:
+                    raise ResumeParseError("The DOCX contains an oversized entry")
+                total_uncompressed += info.file_size
+                if total_uncompressed > MAX_DOCX_UNCOMPRESSED_BYTES:
+                    raise ResumeParseError("The DOCX expands beyond the allowed size")
+                if (
+                    info.file_size > 1024 * 1024
+                    and info.compress_size > 0
+                    and info.file_size / info.compress_size > MAX_DOCX_COMPRESSION_RATIO
+                ):
+                    raise ResumeParseError("The DOCX has a suspicious compression ratio")
+            if not REQUIRED_DOCX_ENTRIES.issubset(names):
+                raise ResumeParseError("The file is not a valid DOCX document")
+    except zipfile.BadZipFile as exc:
+        raise ResumeParseError("Could not read the DOCX file") from exc
+
+
 def _extract_docx(path: Path) -> str:
+    _validate_docx_archive(path)
     try:
         document = Document(str(path))
-        parts = [paragraph.text for paragraph in document.paragraphs]
-        for table in document.tables:
-            for row in table.rows:
-                parts.append(" | ".join(cell.text for cell in row.cells))
+        parts: list[str] = []
+        total_chars = 0
+        for paragraph in document.paragraphs:
+            parts.append(paragraph.text)
+            total_chars += len(paragraph.text)
+            if total_chars >= MAX_EXTRACTED_CHARS:
+                break
+        if total_chars < MAX_EXTRACTED_CHARS:
+            for table in document.tables:
+                for row in table.rows:
+                    line = " | ".join(cell.text for cell in row.cells)
+                    parts.append(line)
+                    total_chars += len(line)
+                    if total_chars >= MAX_EXTRACTED_CHARS:
+                        break
+                if total_chars >= MAX_EXTRACTED_CHARS:
+                    break
     except Exception as exc:
         raise ResumeParseError("Could not read the DOCX file") from exc
     return "\n".join(parts)
@@ -295,6 +357,7 @@ def extract_text(path: Path) -> str:
         raise ResumeParseError(f"Unsupported file type: {extension}")
 
     text = text.replace("\x00", " ").replace("\r\n", "\n").replace("\r", "\n")
+    text = text[:MAX_EXTRACTED_CHARS]
     if len(text.strip()) < 40:
         raise ResumeParseError("The resume contains too little readable text")
     return text

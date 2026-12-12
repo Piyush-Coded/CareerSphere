@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+
+from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from app.core.config import settings
 from app.db.session import SessionLocal
-from app.models.user import User
+from app.main import app
+from app.models.user import RefreshToken, User
 from tests.helpers import API, DEFAULT_PASSWORD, login, register
 
 
@@ -140,10 +144,50 @@ class TestSessionLifecycle:
     def test_rotated_refresh_token_reuse_is_rejected(self, client):
         register(client, "reuse@example.com")
         old_cookie = client.cookies.get(settings.refresh_cookie_name)
-        client.post(f"{API}/auth/refresh", headers={"X-Requested-With": "XMLHttpRequest"})
+        rotated = client.post(f"{API}/auth/refresh", headers={"X-Requested-With": "XMLHttpRequest"})
+        assert rotated.status_code == 200
+        new_cookie = client.cookies.get(settings.refresh_cookie_name)
+
         client.cookies.set(settings.refresh_cookie_name, old_cookie)
-        response = client.post(f"{API}/auth/refresh", headers={"X-Requested-With": "XMLHttpRequest"})
-        assert response.status_code == 401
+        reused = client.post(f"{API}/auth/refresh", headers={"X-Requested-With": "XMLHttpRequest"})
+        assert reused.status_code == 401
+
+        # Reuse detection revokes the entire family, including the replacement.
+        client.cookies.set(settings.refresh_cookie_name, new_cookie)
+        family_check = client.post(f"{API}/auth/refresh", headers={"X-Requested-With": "XMLHttpRequest"})
+        assert family_check.status_code == 401
+        with SessionLocal() as db:
+            user = db.scalar(select(User).where(User.email == "reuse@example.com"))
+            tokens = db.scalars(select(RefreshToken).where(RefreshToken.user_id == user.id)).all()
+            assert len(tokens) == 2
+            assert all(token.family_id == tokens[0].family_id for token in tokens)
+            assert all(token.revoked_at is not None for token in tokens)
+
+    def test_concurrent_refresh_has_single_winner(self, client):
+        register(client, "refresh-race@example.com")
+        token = client.cookies.get(settings.refresh_cookie_name)
+        assert token
+
+        def attempt() -> int:
+            contender = TestClient(app)
+            contender.cookies.set(settings.refresh_cookie_name, token)
+            try:
+                response = contender.post(
+                    f"{API}/auth/refresh", headers={"X-Requested-With": "XMLHttpRequest"}
+                )
+                return response.status_code
+            finally:
+                contender.close()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            statuses = list(pool.map(lambda _: attempt(), range(2)))
+        assert sorted(statuses) == [200, 401]
+
+        with SessionLocal() as db:
+            user = db.scalar(select(User).where(User.email == "refresh-race@example.com"))
+            tokens = db.scalars(select(RefreshToken).where(RefreshToken.user_id == user.id)).all()
+            assert len(tokens) == 2
+            assert all(token.revoked_at is not None for token in tokens)
 
     def test_logout_revokes_refresh_session(self, client):
         register(client, "logout@example.com")

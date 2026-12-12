@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import io
+import zipfile
+
+from pypdf import PdfWriter
+
 from tests.helpers import (
     API,
     SAMPLE_RESUME,
@@ -129,6 +134,68 @@ class TestResumeUpload:
         )
         assert fake_pdf.status_code == 422
         assert "pdf" in fake_pdf.json()["detail"].lower()
+
+    def test_rejects_invalid_docx_and_zip_bombs(self, client):
+        _, headers = register(client, "resume-docx@example.com")
+
+        fake_docx = client.post(
+            f"{API}/resumes",
+            files={"file": ("fake.docx", b"PK\x03\x04garbage", "application/vnd.openxmlformats")},
+            headers=headers,
+        )
+        assert fake_docx.status_code == 422
+        assert "docx" in fake_docx.json()["detail"].lower()
+
+        missing_parts = io.BytesIO()
+        with zipfile.ZipFile(missing_parts, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("word/document.xml", "<w:document>hello</w:document>")
+        invalid = client.post(
+            f"{API}/resumes",
+            files={"file": ("partial.docx", missing_parts.getvalue(), "application/vnd.openxmlformats")},
+            headers=headers,
+        )
+        assert invalid.status_code == 422
+
+        bomb = io.BytesIO()
+        with zipfile.ZipFile(bomb, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("[Content_Types].xml", "<Types/>")
+            archive.writestr("word/document.xml", "A" * (2 * 1024 * 1024))
+        suspicious = client.post(
+            f"{API}/resumes",
+            files={"file": ("bomb.docx", bomb.getvalue(), "application/vnd.openxmlformats")},
+            headers=headers,
+        )
+        assert suspicious.status_code == 422
+        assert "compression" in suspicious.json()["detail"].lower()
+
+        assert client.get(f"{API}/resumes", headers=headers).json() == []
+
+    def test_rejects_pdf_with_too_many_pages(self, client):
+        _, headers = register(client, "resume-pages@example.com")
+        writer = PdfWriter()
+        for _ in range(21):
+            writer.add_blank_page(width=612, height=792)
+        buffer = io.BytesIO()
+        writer.write(buffer)
+
+        response = client.post(
+            f"{API}/resumes",
+            files={"file": ("many.pdf", buffer.getvalue(), "application/pdf")},
+            headers=headers,
+        )
+        assert response.status_code == 422
+        assert "too many pages" in response.json()["detail"].lower()
+
+    def test_extracted_text_is_capped(self, client):
+        _, headers = register(client, "resume-large-text@example.com")
+        long_text = ("Experience with Python, SQL and Docker. " * 8000)[:250_000]
+        response = client.post(
+            f"{API}/resumes",
+            files={"file": ("large.txt", long_text.encode("utf-8"), "text/plain")},
+            headers=headers,
+        )
+        assert response.status_code == 201, response.text
+        assert len(response.json()["raw_text"]) == 200_000
 
     def test_filename_is_sanitized(self, client):
         _, headers = register(client, "resume-name@example.com")

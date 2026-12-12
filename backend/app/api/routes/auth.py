@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import uuid
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Request, Response, status
@@ -70,16 +71,25 @@ def _clear_refresh_cookie(response: Response) -> None:
     )
 
 
-def _issue_tokens(db: Session, user: User, response: Response) -> TokenResponse:
+def _issue_tokens(
+    db: Session,
+    user: User,
+    response: Response,
+    *,
+    family_id: str | None = None,
+    replaces: RefreshToken | None = None,
+) -> TokenResponse:
     access_token = create_access_token(str(user.id), user.role.value)
     refresh_token, jti, expires_at = create_refresh_token(str(user.id), user.role.value)
-    db.add(
-        RefreshToken(
-            user_id=user.id,
-            jti=jti,
-            expires_at=expires_at,
-        )
+    stored = RefreshToken(
+        user_id=user.id,
+        jti=jti,
+        family_id=family_id or uuid.uuid4().hex,
+        expires_at=expires_at,
     )
+    if replaces is not None:
+        replaces.replaced_by_jti = jti
+    db.add(stored)
     _set_refresh_cookie(response, refresh_token, expires_at)
     return TokenResponse(
         access_token=access_token,
@@ -169,14 +179,17 @@ def refresh_token(request: Request, response: Response, db: DBSession) -> TokenR
     except TokenError as exc:
         raise AuthenticationError(str(exc)) from exc
 
-    stored = db.scalar(select(RefreshToken).where(RefreshToken.jti == payload["jti"]))
-    if stored is None or stored.revoked_at is not None:
-        if stored is not None and stored.revoked_at is not None:
-            # Reuse of a rotated token: revoke the whole family as a precaution.
-            db.query(RefreshToken).filter(
-                RefreshToken.user_id == stored.user_id, RefreshToken.revoked_at.is_(None)
-            ).update({"revoked_at": datetime.now(UTC)})
-            db.commit()
+    stored = db.scalar(select(RefreshToken).where(RefreshToken.jti == payload["jti"]).with_for_update())
+    if stored is None or payload.get("sub") != str(stored.user_id):
+        raise AuthenticationError("Refresh session is no longer valid")
+    if stored.revoked_at is not None:
+        # A rotated token was presented again. Revoke its whole family so a stolen
+        # token cannot keep minting sessions alongside the legitimate client.
+        db.query(RefreshToken).filter(
+            RefreshToken.family_id == stored.family_id,
+            RefreshToken.revoked_at.is_(None),
+        ).update({"revoked_at": datetime.now(UTC)})
+        db.commit()
         raise AuthenticationError("Refresh session is no longer valid")
     if stored.expires_at <= datetime.now(UTC):
         raise AuthenticationError("Refresh session has expired")
@@ -185,8 +198,8 @@ def refresh_token(request: Request, response: Response, db: DBSession) -> TokenR
     if user is None or not user.is_active:
         raise AuthenticationError("Account is inactive or does not exist")
 
+    response_data = _issue_tokens(db, user, response, family_id=stored.family_id, replaces=stored)
     stored.revoked_at = datetime.now(UTC)
-    response_data = _issue_tokens(db, user, response)
     db.commit()
     return response_data
 

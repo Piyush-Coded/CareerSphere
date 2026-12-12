@@ -60,10 +60,14 @@ ALLOWED_TRANSITIONS: dict[ApplicationStatus, set[ApplicationStatus]] = {
 }
 
 
-def _load_application(db: Session, application_id: uuid.UUID) -> Application | None:
-    return db.scalar(
-        select(Application).options(*APPLICATION_OPTIONS).where(Application.id == application_id)
-    )
+def _load_application(
+    db: Session, application_id: uuid.UUID, *, for_update: bool = False
+) -> Application | None:
+    stmt = select(Application).options(*APPLICATION_OPTIONS).where(Application.id == application_id)
+    if for_update:
+        # Serialize status transitions so the event timeline cannot fork.
+        stmt = stmt.with_for_update()
+    return db.scalar(stmt)
 
 
 def _authorize(db: Session, application: Application, user: User) -> None:
@@ -247,7 +251,7 @@ def update_application_status(
     user: CurrentUser,
     db: DBSession,
 ) -> ApplicationOut:
-    application = _load_application(db, application_id)
+    application = _load_application(db, application_id, for_update=True)
     if application is None:
         raise NotFoundError("Application not found")
     _authorize(db, application, user)

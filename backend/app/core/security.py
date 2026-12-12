@@ -13,6 +13,8 @@ from app.core.config import settings
 password_hash = PasswordHash.recommended()
 
 PASSWORD_MIN_LENGTH = 8
+JWT_ISSUER = "careersphere"
+JWT_AUDIENCE = "careersphere-api"
 
 
 class TokenError(Exception):
@@ -56,6 +58,8 @@ def _encode(
         "jti": jti,
         "iat": int(now.timestamp()),
         "exp": int(expires_at.timestamp()),
+        "iss": JWT_ISSUER,
+        "aud": JWT_AUDIENCE,
     }
     if role:
         payload["role"] = role
@@ -84,7 +88,13 @@ def create_refresh_token(user_id: str, role: str) -> tuple[str, str, datetime]:
 
 def decode_token(token: str, expected_type: str) -> dict[str, Any]:
     try:
-        payload = jwt.decode(token, settings.secret_key, algorithms=["HS256"])
+        payload = jwt.decode(
+            token,
+            settings.secret_key,
+            algorithms=["HS256"],
+            audience=JWT_AUDIENCE,
+            issuer=JWT_ISSUER,
+        )
     except jwt.ExpiredSignatureError as exc:
         raise TokenError("Token has expired") from exc
     except jwt.PyJWTError as exc:

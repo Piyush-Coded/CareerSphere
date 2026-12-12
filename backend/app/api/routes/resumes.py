@@ -89,6 +89,8 @@ def upload_resume(
     if extension not in ALLOWED_EXTENSIONS:
         raise ValidationError("Upload a PDF, DOCX, TXT or MD file")
 
+    # Serialize uploads per student so concurrent requests cannot exceed the cap.
+    db.execute(select(User.id).where(User.id == user.id).with_for_update())
     existing_count = db.scalar(select(func.count(Resume.id)).where(Resume.student_id == user.id)) or 0
     if existing_count >= MAX_PER_STUDENT:
         raise ConflictError(f"You can store up to {MAX_PER_STUDENT} resumes")

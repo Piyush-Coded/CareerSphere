@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
+from fastapi.testclient import TestClient
+
 from app.db.session import SessionLocal
+from app.main import app
 from app.models.job import Job
 from tests.helpers import (
     API,
@@ -352,6 +356,38 @@ class TestApplicationWorkflow:
         apply_to_job(client, ctx["student_headers"], ctx["job"]["id"])
         response = client.delete(f"{API}/jobs/{ctx['job']['id']}", headers=ctx["recruiter_headers"])
         assert response.status_code == 409
+
+    def test_concurrent_status_transitions_do_not_fork_timeline(self, client):
+        ctx = pipeline(client)
+        application = apply_to_job(client, ctx["student_headers"], ctx["job"]["id"])
+        admin_headers = login_admin(client)
+
+        def transition(headers: dict[str, str], status: str) -> int:
+            contender = TestClient(app)
+            try:
+                response = contender.patch(
+                    f"{API}/applications/{application['id']}/status",
+                    json={"status": status},
+                    headers=headers,
+                )
+                return response.status_code
+            finally:
+                contender.close()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            student = pool.submit(transition, ctx["student_headers"], "withdrawn")
+            admin = pool.submit(transition, admin_headers, "rejected")
+            statuses = [student.result(), admin.result()]
+
+        # Both transitions are valid from "applied"; the row lock makes exactly
+        # one win, and the loser sees the already-changed status.
+        assert sorted(statuses) == [200, 409]
+
+        final = client.get(f"{API}/applications/{application['id']}", headers=ctx["student_headers"]).json()
+        assert len(final["events"]) == 2
+        assert final["events"][0]["to_status"] == "applied"
+        assert final["events"][1]["to_status"] == final["status"]
+        assert final["status"] in {"withdrawn", "rejected"}
 
 
 class TestApplicationNotifications:
