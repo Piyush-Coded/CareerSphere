@@ -22,7 +22,9 @@ describe("normalizeError", () => {
   it("maps Pydantic validation errors to field messages", () => {
     const result = normalizeError(
       axiosError(422, {
-        detail: [{ loc: ["body", "email"], msg: "Enter a valid email address", type: "value_error" }],
+        detail: [
+          { loc: ["body", "email"], msg: "Enter a valid email address", type: "value_error" },
+        ],
       }),
     );
     expect(result.status).toBe(422);

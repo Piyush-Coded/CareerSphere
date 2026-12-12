@@ -6,48 +6,64 @@ import { cn, initials } from "@/lib/utils";
 import { useAuth } from "@/features/auth/auth-context";
 import { navForRole } from "@/app/navigation";
 
+const publicNav = [
+  { to: "/features", label: "Features" },
+  { to: "/how-it-works", label: "How it works" },
+  { to: "/for-students", label: "For students" },
+  { to: "/for-recruiters", label: "For recruiters" },
+  { to: "/about", label: "About" },
+];
+
+function Brand() {
+  return (
+    <Link to="/" className="flex items-center gap-2.5">
+      <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
+        CS
+      </span>
+      <span className="text-lg font-semibold tracking-tight">CareerSphere</span>
+    </Link>
+  );
+}
+
 export function PublicLayout() {
   const { status, user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const home = user ? (user.role === "admin" ? "/admin" : user.role === "recruiter" ? "/recruiter" : "/student") : "/login";
+  const home = user
+    ? user.role === "admin"
+      ? "/admin"
+      : user.role === "recruiter"
+        ? "/recruiter"
+        : "/student"
+    : "/login";
 
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur">
         <div className="container flex h-16 items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
-              CS
-            </span>
-            <span className="text-lg font-semibold tracking-tight">CareerSphere</span>
-          </Link>
+          <Brand />
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) =>
-                cn(
-                  "rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground",
-                  isActive && "bg-accent text-accent-foreground",
-                )
-              }
-            >
-              Home
-            </NavLink>
-            <a
-              href="#why-careersphere"
-              className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
-            >
-              Why CareerSphere
-            </a>
+          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">
+            {publicNav.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  cn(
+                    "rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
+                    isActive && "bg-accent text-accent-foreground",
+                  )
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
           </nav>
 
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-2 sm:flex">
             {status === "authenticated" ? (
               <Button asChild size="sm">
-                <Link to={home}>Go to dashboard</Link>
+                <Link to={home}>Dashboard</Link>
               </Button>
             ) : (
               <>
@@ -63,28 +79,51 @@ export function PublicLayout() {
 
           <button
             type="button"
-            className="rounded-md p-2 text-muted-foreground hover:bg-accent md:hidden"
+            className="rounded-md p-2 text-muted-foreground hover:bg-accent lg:hidden"
             onClick={() => setMenuOpen((value) => !value)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
 
         {menuOpen ? (
-          <div className="border-t border-border bg-card px-5 py-4 md:hidden">
-            <div className="flex flex-col gap-2">
-              <Link to="/" className="rounded-md px-2 py-2 text-sm font-medium" onClick={() => setMenuOpen(false)}>
+          <div className="border-t border-border bg-card px-5 py-4 lg:hidden">
+            <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
+              <NavLink
+                to="/"
+                end
+                onClick={() => setMenuOpen(false)}
+                className="rounded-md px-2 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent"
+              >
                 Home
-              </Link>
+              </NavLink>
+              {publicNav.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMenuOpen(false)}
+                  className={({ isActive }) =>
+                    cn(
+                      "rounded-md px-2 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent",
+                      isActive && "bg-accent text-accent-foreground",
+                    )
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4">
               {status === "authenticated" ? (
-                <Button asChild className="mt-2">
+                <Button asChild className="col-span-2">
                   <Link to={home} onClick={() => setMenuOpen(false)}>
                     Go to dashboard
                   </Link>
                 </Button>
               ) : (
-                <div className="mt-2 grid grid-cols-2 gap-2">
+                <>
                   <Button asChild variant="outline">
                     <Link to="/login" onClick={() => setMenuOpen(false)}>
                       Sign in
@@ -95,7 +134,7 @@ export function PublicLayout() {
                       Get started
                     </Link>
                   </Button>
-                </div>
+                </>
               )}
             </div>
           </div>
@@ -107,9 +146,63 @@ export function PublicLayout() {
       </main>
 
       <footer className="border-t border-border bg-card">
-        <div className="container flex flex-col gap-3 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} CareerSphere. All rights reserved.</p>
-          <p>Students · Recruiters · Administrators</p>
+        <div className="container grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
+          <div>
+            <Brand />
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
+              A focused career platform connecting students, recruiters and administrators with
+              clear profiles, structured applications and practical AI guidance.
+            </p>
+          </div>
+          <div>
+            <h2 className="text-sm font-semibold">Platform</h2>
+            <ul className="mt-3 space-y-2 text-sm">
+              {publicNav.slice(0, 4).map((item) => (
+                <li key={item.to}>
+                  <Link to={item.to} className="text-muted-foreground hover:text-foreground">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="text-sm font-semibold">Account</h2>
+            <ul className="mt-3 space-y-2 text-sm">
+              <li>
+                <Link to="/login" className="text-muted-foreground hover:text-foreground">
+                  Sign in
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/register/student"
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  Student registration
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/register/recruiter"
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  Recruiter registration
+                </Link>
+              </li>
+              <li>
+                <Link to="/about" className="text-muted-foreground hover:text-foreground">
+                  About CareerSphere
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-border">
+          <div className="container flex flex-col gap-2 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+            <p>© {new Date().getFullYear()} CareerSphere. All rights reserved.</p>
+            <p>Students · Recruiters · Administrators</p>
+          </div>
         </div>
       </footer>
     </div>
@@ -137,12 +230,7 @@ export function AppLayout() {
         aria-label="Sidebar"
       >
         <div className="flex h-16 items-center justify-between border-b border-border px-5">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
-              CS
-            </span>
-            <span className="font-semibold tracking-tight">CareerSphere</span>
-          </Link>
+          <Brand />
           <button
             type="button"
             className="rounded p-1.5 text-muted-foreground hover:bg-accent lg:hidden"
@@ -216,7 +304,11 @@ export function AppLayout() {
           </button>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-muted-foreground">
-              {user?.role === "admin" ? "Administration" : user?.role === "recruiter" ? "Recruiter workspace" : "Student workspace"}
+              {user?.role === "admin"
+                ? "Administration"
+                : user?.role === "recruiter"
+                  ? "Recruiter workspace"
+                  : "Student workspace"}
             </p>
           </div>
           <span className="hidden rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground sm:inline">

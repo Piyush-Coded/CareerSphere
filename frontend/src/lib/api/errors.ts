@@ -12,7 +12,10 @@ type ApiErrorBody = {
   message?: unknown;
 };
 
-function extractDetail(detail: unknown): { message: string | null; fieldErrors: Record<string, string> } {
+function extractDetail(detail: unknown): {
+  message: string | null;
+  fieldErrors: Record<string, string>;
+} {
   const fieldErrors: Record<string, string> = {};
 
   if (typeof detail === "string") {
@@ -68,7 +71,12 @@ export function normalizeError(error: unknown): NormalizedError {
     return { status: null, message: error.message, fieldErrors: {}, isNetwork: false };
   }
 
-  return { status: null, message: "Something went wrong. Please try again.", fieldErrors: {}, isNetwork: false };
+  return {
+    status: null,
+    message: "Something went wrong. Please try again.",
+    fieldErrors: {},
+    isNetwork: false,
+  };
 }
 
 export function defaultMessageForStatus(status: number | null): string {

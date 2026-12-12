@@ -13,8 +13,8 @@ export function UnauthorizedPage() {
         </div>
         <h1 className="mt-5 text-2xl font-bold tracking-tight">Access not allowed</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Your account does not have permission to view this area. If you believe this is a
-          mistake, contact an administrator.
+          Your account does not have permission to view this area. If you believe this is a mistake,
+          contact an administrator.
         </p>
         <div className="mt-6 flex justify-center gap-3">
           <Button asChild>

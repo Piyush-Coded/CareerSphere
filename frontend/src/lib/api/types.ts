@@ -6,13 +6,7 @@ export type JobStatus = "draft" | "published" | "closed";
 export type EmploymentType = "full_time" | "part_time" | "contract" | "internship" | "temporary";
 export type ExperienceLevel = "intern" | "entry" | "mid" | "senior" | "lead";
 export type ApplicationStatus =
-  | "applied"
-  | "screening"
-  | "interview"
-  | "offer"
-  | "hired"
-  | "rejected"
-  | "withdrawn";
+  "applied" | "screening" | "interview" | "offer" | "hired" | "rejected" | "withdrawn";
 export type ResumeStatus = "uploaded" | "parsed" | "failed";
 export type InterviewStatus = "in_progress" | "completed";
 export type NotificationType = "application" | "status" | "interview" | "system" | "job";

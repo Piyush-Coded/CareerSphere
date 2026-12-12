@@ -1,15 +1,19 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import { AppLayout } from "@/app/layouts/AppLayout";
-import { PublicLayout } from "@/app/layouts/AppLayout";
+import { AppLayout, PublicLayout } from "@/app/layouts/AppLayout";
 import { RequireAuth, RequireRole } from "@/app/guards";
 import { useAuth, roleHome } from "@/features/auth/auth-context";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
 import { RegisterPage } from "@/features/auth/pages/RegisterPage";
 import { LoadingScreen } from "@/components/feedback/LoadingScreen";
-import { LandingPage } from "@/pages/LandingPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { RoleHomePage } from "@/pages/RoleHomePage";
 import { UnauthorizedPage } from "@/pages/UnauthorizedPage";
+import { AboutPage } from "@/pages/public/AboutPage";
+import { FeaturesPage } from "@/pages/public/FeaturesPage";
+import { ForRecruitersPage } from "@/pages/public/ForRecruitersPage";
+import { ForStudentsPage } from "@/pages/public/ForStudentsPage";
+import { HomePage } from "@/pages/public/HomePage";
+import { HowItWorksPage } from "@/pages/public/HowItWorksPage";
 
 function GuestOnly({ children }: { children: React.ReactNode }) {
   const { status, user } = useAuth();
@@ -22,7 +26,12 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
-        <Route path="/" element={<LandingPage />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/features" element={<FeaturesPage />} />
+        <Route path="/how-it-works" element={<HowItWorksPage />} />
+        <Route path="/for-students" element={<ForStudentsPage />} />
+        <Route path="/for-recruiters" element={<ForRecruitersPage />} />
+        <Route path="/about" element={<AboutPage />} />
       </Route>
 
       <Route

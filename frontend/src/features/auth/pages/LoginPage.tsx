@@ -33,8 +33,7 @@ export function LoginPage() {
     try {
       const user = await login(values);
       const home = roleHome(user.role);
-      const destination =
-        next && (next === home || next.startsWith(`${home}/`)) ? next : home;
+      const destination = next && (next === home || next.startsWith(`${home}/`)) ? next : home;
       navigate(destination, { replace: true });
     } catch (error) {
       setServerError(normalizeError(error).message);

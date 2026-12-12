@@ -47,15 +47,11 @@ async function refreshAccessToken(): Promise<string | null> {
   if (refreshPromise) return refreshPromise;
 
   refreshPromise = axios
-    .post(
-      `${BASE_URL}/auth/refresh`,
-      null,
-      {
-        withCredentials: true,
-        headers: { "X-Requested-With": "XMLHttpRequest" },
-        timeout: 20000,
-      },
-    )
+    .post(`${BASE_URL}/auth/refresh`, null, {
+      withCredentials: true,
+      headers: { "X-Requested-With": "XMLHttpRequest" },
+      timeout: 20000,
+    })
     .then((response) => {
       const token = response.data?.access_token as string | undefined;
       if (!token) return null;
@@ -82,9 +78,17 @@ api.interceptors.response.use(
     const status = error.response?.status;
     const url = config?.url ?? "";
     const isAuthEndpoint =
-      url.includes("/auth/login") || url.includes("/auth/refresh") || url.includes("/auth/register");
+      url.includes("/auth/login") ||
+      url.includes("/auth/refresh") ||
+      url.includes("/auth/register");
 
-    if (status === 401 && config && !config._retried && !config.skipAuthRefresh && !isAuthEndpoint) {
+    if (
+      status === 401 &&
+      config &&
+      !config._retried &&
+      !config.skipAuthRefresh &&
+      !isAuthEndpoint
+    ) {
       config._retried = true;
       const token = await refreshAccessToken();
       if (token) {
