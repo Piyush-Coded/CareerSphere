@@ -1,9 +1,11 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { useState } from "react";
-import { LogOut, Menu, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Bell, LogOut, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn, initials } from "@/lib/utils";
 import { useAuth } from "@/features/auth/auth-context";
+import { notificationsApi, studentKeys } from "@/features/student/api";
 import { navForRole } from "@/app/navigation";
 
 const publicNav = [
@@ -214,6 +216,11 @@ export function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const nav = user ? navForRole(user.role) : [];
+  const unread = useQuery({
+    queryKey: studentKeys.unreadNotifications,
+    queryFn: notificationsApi.unreadCount,
+    enabled: user?.role === "student",
+  });
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -311,6 +318,20 @@ export function AppLayout() {
                   : "Student workspace"}
             </p>
           </div>
+          {user?.role === "student" ? (
+            <Link
+              to="/student/notifications"
+              aria-label={`Notifications${unread.data ? `, ${unread.data} unread` : ""}`}
+              className="relative rounded-md p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <Bell className="h-4 w-4" aria-hidden />
+              {unread.data ? (
+                <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+                  {unread.data > 9 ? "9+" : unread.data}
+                </span>
+              ) : null}
+            </Link>
+          ) : null}
           <span className="hidden rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground sm:inline">
             {user?.email}
           </span>

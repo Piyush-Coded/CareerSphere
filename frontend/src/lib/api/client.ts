@@ -31,7 +31,8 @@ interface RetryableConfig extends AxiosRequestConfig {
 export const api = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
-  headers: { "Content-Type": "application/json" },
+  // No default Content-Type: axios sets JSON for objects and the correct
+  // multipart boundary for FormData bodies automatically.
   timeout: 20000,
 });
 

@@ -4,6 +4,16 @@ import { RequireAuth, RequireRole } from "@/app/guards";
 import { useAuth, roleHome } from "@/features/auth/auth-context";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
 import { RegisterPage } from "@/features/auth/pages/RegisterPage";
+import { ApplicationDetailPage } from "@/features/student/pages/ApplicationDetailPage";
+import { ApplicationsPage } from "@/features/student/pages/ApplicationsPage";
+import { DashboardPage } from "@/features/student/pages/DashboardPage";
+import { InterviewDetailPage } from "@/features/student/pages/InterviewDetailPage";
+import { InterviewsPage } from "@/features/student/pages/InterviewsPage";
+import { JobDetailPage } from "@/features/student/pages/JobDetailPage";
+import { JobsPage } from "@/features/student/pages/JobsPage";
+import { NotificationsPage } from "@/features/student/pages/NotificationsPage";
+import { ProfilePage } from "@/features/student/pages/ProfilePage";
+import { ResumesPage } from "@/features/student/pages/ResumesPage";
 import { LoadingScreen } from "@/components/feedback/LoadingScreen";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { RoleHomePage } from "@/pages/RoleHomePage";
@@ -63,7 +73,16 @@ export function AppRoutes() {
       <Route element={<RequireAuth />}>
         <Route element={<RequireRole roles={["student"]} />}>
           <Route path="/student" element={<AppLayout />}>
-            <Route index element={<RoleHomePage />} />
+            <Route index element={<DashboardPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="resumes" element={<ResumesPage />} />
+            <Route path="jobs" element={<JobsPage />} />
+            <Route path="jobs/:jobId" element={<JobDetailPage />} />
+            <Route path="applications" element={<ApplicationsPage />} />
+            <Route path="applications/:applicationId" element={<ApplicationDetailPage />} />
+            <Route path="interviews" element={<InterviewsPage />} />
+            <Route path="interviews/:sessionId" element={<InterviewDetailPage />} />
+            <Route path="notifications" element={<NotificationsPage />} />
           </Route>
         </Route>
         <Route element={<RequireRole roles={["recruiter"]} />}>

@@ -1,6 +1,6 @@
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ButtonHTMLAttributes } from "react";
+import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -33,30 +33,33 @@ export interface ButtonProps
   loading?: boolean;
 }
 
-export function Button({
-  className,
-  variant,
-  size,
-  asChild = false,
-  loading = false,
-  children,
-  disabled,
-  ...props
-}: ButtonProps) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  {
+    className,
+    variant,
+    size,
+    asChild = false,
+    loading = false,
+    children,
+    disabled,
+    ...props
+  },
+  ref,
+) {
   const classes = cn(buttonVariants({ variant, size, className }));
 
   if (asChild) {
     return (
-      <Slot className={classes} {...props}>
+      <Slot ref={ref} className={classes} {...props}>
         {children}
       </Slot>
     );
   }
 
   return (
-    <button className={classes} disabled={disabled || loading} {...props}>
+    <button ref={ref} className={classes} disabled={disabled || loading} {...props}>
       {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
       {children}
     </button>
   );
-}
+});

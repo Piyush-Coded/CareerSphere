@@ -95,7 +95,7 @@ export type CompanyUpdate = Partial<CompanyCreate>;
 
 // Jobs
 export interface JobSkill {
-  skill: { id: string; name: string; category?: string | null };
+  skill: { id: number; name: string; category?: string | null };
   is_required: boolean;
   weight: number;
 }
@@ -180,11 +180,11 @@ export interface Education {
 export interface EducationCreate {
   institution: string;
   degree: string;
-  field_of_study?: string;
-  start_year?: number;
-  end_year?: number;
-  grade?: string;
-  description?: string;
+  field_of_study?: string | null;
+  start_year?: number | null;
+  end_year?: number | null;
+  grade?: string | null;
+  description?: string | null;
 }
 
 export type EducationUpdate = Partial<EducationCreate>;
@@ -203,9 +203,9 @@ export interface ExperienceCreate {
   company: string;
   title: string;
   start_date: string;
-  end_date?: string;
+  end_date?: string | null;
   is_current?: boolean;
-  description?: string;
+  description?: string | null;
 }
 
 export type ExperienceUpdate = Partial<ExperienceCreate>;
@@ -213,7 +213,7 @@ export type ExperienceUpdate = Partial<ExperienceCreate>;
 export interface StudentSkill {
   proficiency: number;
   years_experience: number;
-  skill: { id: string; name: string; category?: string | null };
+  skill: { id: number; name: string; category?: string | null };
 }
 
 export interface StudentProfile {
@@ -239,16 +239,16 @@ export interface StudentProfile {
 }
 
 export interface StudentProfileUpdate {
-  headline?: string;
-  bio?: string;
-  location?: string;
-  phone?: string;
-  linkedin_url?: string;
-  github_url?: string;
-  portfolio_url?: string;
-  current_title?: string;
-  years_experience?: number;
-  education_level?: string;
+  headline?: string | null;
+  bio?: string | null;
+  location?: string | null;
+  phone?: string | null;
+  linkedin_url?: string | null;
+  github_url?: string | null;
+  portfolio_url?: string | null;
+  current_title?: string | null;
+  years_experience?: number | null;
+  education_level?: string | null;
 }
 
 export interface PublicStudentProfile {
@@ -270,7 +270,7 @@ export interface PublicStudentProfile {
 }
 
 export interface Skill {
-  id: string;
+  id: number;
   name: string;
   category?: string | null;
 }
@@ -362,25 +362,36 @@ export interface ApplicationStatusUpdate {
 
 // Interviews
 export interface InterviewQuestion {
-  id: string;
+  id: number;
   question: string;
   category?: string | null;
-  difficulty?: string | null;
-  ideal_points?: string[] | null;
+  focus?: string[] | null;
+  guidance?: string | null;
 }
 
 export interface InterviewAnswer {
-  question_id: string;
+  question_id: number;
   answer: string;
-  score?: number | null;
-  feedback?: string | null;
+  submitted_at?: string | null;
+}
+
+export interface InterviewQuestionFeedback {
+  question_id: number;
+  question: string;
+  category: string;
+  score: number;
+  strengths: string[];
+  improvements: string[];
+  guidance?: string | null;
 }
 
 export interface InterviewFeedback {
-  overall_score?: number | null;
-  summary?: string | null;
-  strengths?: string[];
-  improvements?: string[];
+  overall_score: number;
+  summary: string;
+  provider: string;
+  per_question: InterviewQuestionFeedback[];
+  next_steps: string[];
+  completed_at?: string | null;
 }
 
 export interface Interview {
@@ -495,9 +506,9 @@ export interface RecommendationResponse {
 }
 
 export interface SkillGapItem {
-  skill_id: string;
+  skill_id: number;
   name: string;
-  required: number;
+  required: boolean;
   proficiency?: number | null;
   gap: number;
 }
@@ -510,8 +521,8 @@ export interface LearningResource {
 
 export interface LearningPlanItem {
   skill: string;
-  priority: string;
-  current_proficiency?: number | null;
+  priority: number;
+  current_proficiency: number;
   target_proficiency: number;
   estimated_weeks: number;
   resources: LearningResource[];
