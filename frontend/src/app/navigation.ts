@@ -1,11 +1,14 @@
 import {
+  BarChart3,
   Bell,
   BriefcaseBusiness,
+  Building2,
   CalendarClock,
   ClipboardList,
   FileText,
   LayoutDashboard,
   MessageSquareText,
+  ScrollText,
   UserRound,
   Users,
 } from "lucide-react";
@@ -37,7 +40,15 @@ export const navByRole: Record<UserRole, NavItem[]> = {
     { to: "/recruiter/notifications", label: "Notifications", icon: Bell },
     { to: "/recruiter/profile", label: "Profile", icon: UserRound },
   ],
-  admin: [{ to: "/admin", label: "Overview", icon: LayoutDashboard, end: true }],
+  admin: [
+    { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
+    { to: "/admin/users", label: "Users", icon: Users },
+    { to: "/admin/companies", label: "Companies", icon: Building2 },
+    { to: "/admin/jobs", label: "Jobs", icon: BriefcaseBusiness },
+    { to: "/admin/applications", label: "Applications", icon: ClipboardList },
+    { to: "/admin/audit", label: "Audit log", icon: ScrollText },
+    { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+  ],
 };
 
 export function navForRole(role: UserRole): NavItem[] {

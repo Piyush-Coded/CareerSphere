@@ -163,3 +163,86 @@ Security notes:
 Next milestone: 5 (to be assigned by the reviewer).
 
 Stopping after Milestone 4 and waiting for the Milestone 5 instruction.
+
+---
+
+## CAREERSPHERE — MILESTONE 5 REPORT
+
+Status: COMPLETE
+
+Implemented:
+- Admin workspace with eight lazy-loaded routes: overview, users, user detail, companies, jobs, job
+  detail, applications, application detail, audit log and analytics.
+- Overview: live totals (users, students, recruiters, active accounts, companies, jobs, resumes,
+  interview sessions), application pipeline, jobs by status, signup and application timelines, and
+  recent administrative activity from the audit log.
+- Users: search by name/email, role and active-state filters, pagination, role/verification badges,
+  last-login context, self-protection, deactivate with confirmation and reactivate.
+- User detail: account metadata, student public profile (headline, bio, skills, experience,
+  education), recruiter companies and jobs, related applications, activity summary and access control.
+- Companies: search and verified/unverified filters, owner/job counts, company context, verification
+  and unverification with confirmation and notices.
+- Jobs: search by title/company, status filter, recruiter/company deep-link filters, pagination,
+  application and view counts, expiry/remote badges.
+- Job detail: full role content and skills, moderation panel (publish, close with confirmation,
+  reopen), job signals, company and recruiter links, related applications.
+- Applications: read-only monitoring with candidate/job/company search, status and deep-link filters;
+  detail shows candidate, job, status, match score, cover letter, resume-metadata notice and timeline.
+- Audit log: action/entity filters, actor links, human-readable action labels and metadata summaries.
+- Analytics: totals, users by role, application and job distributions, top student skills, signup and
+  application timelines; charts use only real aggregates.
+- Backend monitoring additions: GET /admin/users/{id}; GET /admin/jobs/{id};
+  GET /admin/applications with q/status/job/student/recruiter/company filters; owner_id on companies;
+  recruiter_id and company_id on jobs. No schema or migration changes.
+
+Files created:
+- frontend/src/features/admin/{api.ts,utils.ts}
+- frontend/src/features/admin/components/{ActivityBars,DistributionList}.tsx
+- frontend/src/features/admin/pages/{Overview,Users,UserDetail,Companies,Jobs,JobDetail,Applications,ApplicationDetail,AuditLog,Analytics}Page.tsx
+- backend/tests/test_admin_api.py
+
+Files modified:
+- frontend/src/app/{router.tsx,navigation.ts}
+- backend/app/api/routes/admin.py
+
+Verification (actual):
+- Backend: 203 pytest tests green (198 + 5 admin monitoring/authorization tests); Ruff clean.
+- npm run typecheck: PASS
+- npm run lint: PASS (0 errors; 2 pre-existing react-refresh warnings)
+- npm run test: PASS — 5 files / 32 tests
+- npm run build: PASS — admin pages emitted as separate lazy chunks
+
+Live browser verification (Brave, live FastAPI + PostgreSQL, admin account):
+- Overview matched the API: 6 users (4 students, 1 recruiter), 3 companies, 7 jobs all published,
+  6 applications, 2 resumes, 2 interview sessions, 6 active accounts, 0 deactivated.
+- User search returned exactly one match; opened a student detail with profile, skills, experience,
+  education and application history; deactivated and reactivated a test account successfully.
+- Company verification: verified and then unverified PixelForge Studio; state restored, notices shown,
+  both actions recorded in the audit log.
+- Job moderation: draft filter showed the empty state; closed and reopened Backend Python Engineer
+  through confirmation dialogs; status restored.
+- Application monitoring: opened a live application showing Screening, 75% match, cover letter,
+  resume-metadata notice and the full applied → screening timeline.
+- Audit log: six new entries; entity filter "company" returned exactly two; actor links resolve.
+- Analytics: role split 4/1/1, 7/7 published jobs, application distribution, top skills and timelines
+  all matched live records.
+- Students and recruiters receive 403 from admin endpoints (tested); admin routes are role-guarded.
+- Console: 0 errors across all admin routes; mobile 390x844: no horizontal overflow.
+
+Known issues:
+- Student recommendations and skill-gap pages remain to be built.
+- Playwright E2E remains scheduled for the testing milestone.
+- Production bundle still emits a chunk-size advisory.
+- 2 pre-existing fast-refresh lint warnings in auth-context.tsx unchanged.
+
+Security notes:
+- Access token remains memory-only; refresh stays httpOnly; no tokens in storage.
+- Admin-only endpoints enforce role checks; application monitoring is read-only and cannot change
+  candidate statuses.
+- Administrators cannot deactivate their own account from the UI; deactivation revokes refresh tokens.
+- Resume files and personal documents are not exposed on admin monitoring screens.
+- No secrets or personal data were sent to the review chat.
+
+Next milestone: 6 (to be assigned by the reviewer).
+
+Stopping after Milestone 5 and waiting for the Milestone 6 instruction.

@@ -17,7 +17,6 @@ import { ProfilePage } from "@/features/student/pages/ProfilePage";
 import { ResumesPage } from "@/features/student/pages/ResumesPage";
 import { LoadingScreen } from "@/components/feedback/LoadingScreen";
 import { NotFoundPage } from "@/pages/NotFoundPage";
-import { RoleHomePage } from "@/pages/RoleHomePage";
 import { UnauthorizedPage } from "@/pages/UnauthorizedPage";
 import { AboutPage } from "@/pages/public/AboutPage";
 import { FeaturesPage } from "@/pages/public/FeaturesPage";
@@ -64,6 +63,57 @@ const RecruiterInterviewsPage = lazy(() =>
 const RecruiterNotificationsPage = lazy(() =>
   import("@/features/recruiter/pages/NotificationsPage").then((module) => ({
     default: module.RecruiterNotificationsPage,
+  })),
+);
+
+const AdminOverviewPage = lazy(() =>
+  import("@/features/admin/pages/OverviewPage").then((module) => ({
+    default: module.AdminOverviewPage,
+  })),
+);
+const AdminUsersPage = lazy(() =>
+  import("@/features/admin/pages/UsersPage").then((module) => ({
+    default: module.AdminUsersPage,
+  })),
+);
+const AdminUserDetailPage = lazy(() =>
+  import("@/features/admin/pages/UserDetailPage").then((module) => ({
+    default: module.AdminUserDetailPage,
+  })),
+);
+const AdminCompaniesPage = lazy(() =>
+  import("@/features/admin/pages/CompaniesPage").then((module) => ({
+    default: module.AdminCompaniesPage,
+  })),
+);
+const AdminJobsPage = lazy(() =>
+  import("@/features/admin/pages/JobsPage").then((module) => ({
+    default: module.AdminJobsPage,
+  })),
+);
+const AdminJobDetailPage = lazy(() =>
+  import("@/features/admin/pages/JobDetailPage").then((module) => ({
+    default: module.AdminJobDetailPage,
+  })),
+);
+const AdminApplicationsPage = lazy(() =>
+  import("@/features/admin/pages/ApplicationsPage").then((module) => ({
+    default: module.AdminApplicationsPage,
+  })),
+);
+const AdminApplicationDetailPage = lazy(() =>
+  import("@/features/admin/pages/ApplicationDetailPage").then((module) => ({
+    default: module.AdminApplicationDetailPage,
+  })),
+);
+const AdminAuditLogPage = lazy(() =>
+  import("@/features/admin/pages/AuditLogPage").then((module) => ({
+    default: module.AdminAuditLogPage,
+  })),
+);
+const AdminAnalyticsPage = lazy(() =>
+  import("@/features/admin/pages/AnalyticsPage").then((module) => ({
+    default: module.AdminAnalyticsPage,
   })),
 );
 
@@ -209,7 +259,86 @@ export function AppRoutes() {
         </Route>
         <Route element={<RequireRole roles={["admin"]} />}>
           <Route path="/admin" element={<AppLayout />}>
-            <Route index element={<RoleHomePage />} />
+            <Route
+              index
+              element={
+                <WorkspaceSuspense>
+                  <AdminOverviewPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="users"
+              element={
+                <WorkspaceSuspense>
+                  <AdminUsersPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="users/:userId"
+              element={
+                <WorkspaceSuspense>
+                  <AdminUserDetailPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="companies"
+              element={
+                <WorkspaceSuspense>
+                  <AdminCompaniesPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="jobs"
+              element={
+                <WorkspaceSuspense>
+                  <AdminJobsPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="jobs/:jobId"
+              element={
+                <WorkspaceSuspense>
+                  <AdminJobDetailPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="applications"
+              element={
+                <WorkspaceSuspense>
+                  <AdminApplicationsPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="applications/:applicationId"
+              element={
+                <WorkspaceSuspense>
+                  <AdminApplicationDetailPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="audit"
+              element={
+                <WorkspaceSuspense>
+                  <AdminAuditLogPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="analytics"
+              element={
+                <WorkspaceSuspense>
+                  <AdminAnalyticsPage />
+                </WorkspaceSuspense>
+              }
+            />
           </Route>
         </Route>
       </Route>

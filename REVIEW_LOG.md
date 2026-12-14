@@ -14,7 +14,8 @@
 | 2026-12-12 | Frontend milestone 1 — auth, design system, role shell | Accepted |
 | 2026-12-12 | Frontend milestone 2 — public website | Accepted |
 | 2026-12-14 | Frontend milestone 3 — student dashboard | Accepted |
-| 2026-12-14 | Frontend milestone 4 — recruiter workspace | Complete, submitted |
+| 2026-12-14 | Frontend milestone 4 — recruiter workspace | Accepted |
+| 2026-12-14 | Frontend milestone 5 — admin workspace | Complete, submitted |
 
 ## 1. Backend milestone 1 review (2026-12-11)
 
@@ -123,13 +124,57 @@ Live verification against PostgreSQL-backed FastAPI (recruiter `recruiter@career
 Fixed during verification: schedule dialog on the applicant page now locks the application selector
 (`lockApplication`), which previously rendered an empty selector.
 
+**Verdict: accepted.** Next: Milestone 5 — admin workspace.
+
+## 6. Frontend milestone 5 — admin workspace (2026-12-14)
+
+Scope: platform overview, user management, company verification, job moderation, read-only
+application monitoring, audit log and platform analytics — all from real backend data.
+
+Backend additions required for complete monitoring (verified by a new 5-test module):
+`GET /admin/users/{id}`; `GET /admin/jobs/{id}`; `GET /admin/applications` with search, status,
+job, student, recruiter and company filters; `owner_id` filter on `/admin/companies`;
+`recruiter_id`/`company_id` filters on `/admin/jobs`. No schema or migration changes.
+
+Delivered: `features/admin/*` (API client, utils, distribution/activity components, 8 pages),
+lazy routes for every admin page, admin navigation with seven sections, audit action formatting,
+and live charts/timelines built only from actual aggregates.
+
+Live verification against PostgreSQL-backed FastAPI (admin `admin@careersphere.dev`):
+
+- Overview: 6 users (4 students, 1 recruiter), 3 companies, 7 jobs (all published), 6 applications,
+  2 resumes, 2 interview sessions, 6 active accounts — matched `/admin/stats` exactly.
+- Users: search returned the single matching account; opened a student detail with public profile,
+  skills, experience, education and application history; deactivated and reactivated a test account,
+  confirming the immediate action-state change and audit entries.
+- Companies: verified and then unverified `PixelForge Studio` (state restored); success notices,
+  confirm dialog, and audit entries recorded for both actions.
+- Jobs: status filter produced the expected empty state; opened `Backend Python Engineer`, closed it
+  through the confirmation dialog, then reopened it — public moderation state restored.
+- Applications: six live applications with candidate/job context; opened a scored application
+  showing status `Screening`, 75% match, cover letter, resume-metadata notice and full timeline.
+- Audit log: six entries from the verification session; filtering by entity type `company` returned
+  exactly two entries; actor links resolve to user detail.
+- Analytics: totals, role distribution (4/1/1), application status distribution, job status (7/7
+  published), top student skills and both timelines all matched live records.
+- Non-admin access remains blocked by route guards; backend admin endpoints return `403` for students
+  and recruiters (covered by tests).
+- Console: 0 errors across all eight admin routes; mobile 390×844: no horizontal overflow on overview,
+  users and analytics.
+
+Backend: 203 pytest tests green; Ruff clean. Frontend: typecheck PASS, lint PASS (0 errors, two
+pre-existing fast-refresh warnings), 32 tests PASS, production build PASS with admin page chunks.
+
+Fixed during verification: corrected user-count pluralisation and replaced a misleading
+“pipeline events tracked” subtitle with an accurate application total.
+
 **Verdict: submitted, awaiting reviewer response.**
 
 ## Open review threads
 
-1. Milestone 5 instruction to be issued by the reviewer.
-2. Student recommendations and skill-gap pages, plus the admin workspace, remain to be built.
+1. Milestone 6 instruction to be issued by the reviewer.
+2. Student recommendations and skill-gap pages remain to be built.
 3. Playwright end-to-end suite is planned for the testing milestone; not installed yet.
-4. Production bundle still emits a chunk-size advisory; recruiter routes are now split, shared vendor
-   chunks remain for the performance milestone.
+4. Production bundle still emits a chunk-size advisory; recruiter and admin routes are split, shared
+   vendor chunks remain for the performance milestone.
 5. Docker build remains unverifiable locally (Docker not installed); artifacts will be static-validated.

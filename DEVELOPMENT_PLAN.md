@@ -56,14 +56,14 @@
 - ✅ Public website (M2).
 - ✅ Student workspace: dashboard, profile, resumes, job search/detail, applications, interview practice, notifications (M3).
 - ✅ Recruiter workspace: dashboard, recruiter/company profile, jobs, applicant pipeline, interviews, notifications (M4).
+- ✅ Admin workspace: platform overview, users, companies, jobs moderation, application monitoring, audit log, analytics (M5).
 - ⬜ Student recommendations and skill-gap pages.
-- ⬜ Admin: dashboard, users, companies, jobs moderation, analytics.
-- Loading/error/empty states throughout; responsive layout; recruiter routes lazy-loaded.
+- Loading/error/empty states throughout; responsive layout; recruiter and admin routes lazy-loaded.
 
 ### Phase 8 — Integration & automated testing 🚧
-- ✅ Backend pytest suite green on PostgreSQL (184 tests), Ruff clean.
+- ✅ Backend pytest suite green on PostgreSQL (203 tests), Ruff clean.
+- ✅ Manual full-stack verification of student, recruiter and admin workspaces against live PostgreSQL.
 - ⬜ Playwright E2E: auth, job browse/apply, recruiter pipeline, admin smoke.
-- ⬜ Manual integration verification (API ↔ UI).
 - ✅ Seed/reset scripts validated from a fresh database.
 
 ### Phase 9 — Security & performance review 🚧
@@ -92,13 +92,13 @@
 | 9 | Application tracking | ✅ | ✅ | ✅ | Done |
 | 10 | Interview preparation & AI assistant | ✅ | ✅ | ✅ | Done |
 | 11 | Notifications | ✅ | ✅ | ✅ | Done |
-| 12 | Admin dashboard | ✅ | ⬜ | ✅ | Backend done |
-| 13 | Analytics & reporting | ✅ | 🚧 | ✅ | Student + recruiter done; admin pending |
+| 12 | Admin dashboard | ✅ | ✅ | ✅ | Done |
+| 13 | Analytics & reporting | ✅ | ✅ | ✅ | Done |
 
 ## Current bugs / blockers
 
 - Docker unavailable locally; container files will be provided and statically validated, not built here.
-- Student recommendations/skill-gap and the admin workspace are the remaining frontend modules.
+- Student recommendations and skill-gap pages are the remaining frontend modules.
 - Playwright E2E suite is planned for the functional-testing phase.
 
 ## Technical decisions log
@@ -112,9 +112,9 @@
 
 ## Next task queue
 
-1. Milestone 5 per reviewer: student recommendations and skill-gap pages.
-2. Admin workspace (dashboard, users, companies, jobs moderation, analytics).
-3. Playwright E2E coverage and full-stack journey verification.
-4. Docker/Compose, nginx, Postman collection, README and deployment notes.
+1. Milestone 6 per reviewer: student recommendations and skill-gap pages.
+2. Playwright E2E coverage and full-stack journey verification.
+3. Docker/Compose, nginx, Postman collection, README and deployment notes.
+4. Security/performance review round after functional completion.
 5. Resume reviewer loop; record each milestone in `REVIEW_LOG.md`.
 
