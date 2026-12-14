@@ -162,12 +162,21 @@ def list_my_jobs(
     user: RecruiterUser,
     db: DBSession,
     status_filter: JobStatus | None = Query(default=None, alias="status"),
+    q: str | None = Query(default=None, max_length=120),
+    employment_type: EmploymentType | None = None,
+    experience_level: ExperienceLevel | None = None,
     page: int = Query(default=1, ge=1),
     size: int = Query(default=20, ge=1, le=100),
 ) -> Page[JobOut]:
     conditions = [Job.recruiter_id == user.id]
     if status_filter:
         conditions.append(Job.status == status_filter)
+    if q:
+        conditions.append(Job.title.ilike(f"%{q.strip()}%"))
+    if employment_type:
+        conditions.append(Job.employment_type == employment_type)
+    if experience_level:
+        conditions.append(Job.experience_level == experience_level)
     total = db.scalar(select(func.count(Job.id)).where(*conditions)) or 0
     jobs = db.scalars(
         select(Job)

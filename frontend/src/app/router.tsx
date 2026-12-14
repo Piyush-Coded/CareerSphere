@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout, PublicLayout } from "@/app/layouts/AppLayout";
 import { RequireAuth, RequireRole } from "@/app/guards";
@@ -24,6 +25,51 @@ import { ForRecruitersPage } from "@/pages/public/ForRecruitersPage";
 import { ForStudentsPage } from "@/pages/public/ForStudentsPage";
 import { HomePage } from "@/pages/public/HomePage";
 import { HowItWorksPage } from "@/pages/public/HowItWorksPage";
+
+const RecruiterDashboardPage = lazy(() =>
+  import("@/features/recruiter/pages/DashboardPage").then((module) => ({
+    default: module.RecruiterDashboardPage,
+  })),
+);
+const RecruiterProfilePage = lazy(() =>
+  import("@/features/recruiter/pages/ProfilePage").then((module) => ({
+    default: module.RecruiterProfilePage,
+  })),
+);
+const RecruiterJobsPage = lazy(() =>
+  import("@/features/recruiter/pages/JobsPage").then((module) => ({
+    default: module.RecruiterJobsPage,
+  })),
+);
+const RecruiterJobFormPage = lazy(() =>
+  import("@/features/recruiter/pages/JobFormPage").then((module) => ({
+    default: module.RecruiterJobFormPage,
+  })),
+);
+const RecruiterApplicantsPage = lazy(() =>
+  import("@/features/recruiter/pages/ApplicantsPage").then((module) => ({
+    default: module.RecruiterApplicantsPage,
+  })),
+);
+const RecruiterApplicantDetailPage = lazy(() =>
+  import("@/features/recruiter/pages/ApplicantDetailPage").then((module) => ({
+    default: module.RecruiterApplicantDetailPage,
+  })),
+);
+const RecruiterInterviewsPage = lazy(() =>
+  import("@/features/recruiter/pages/InterviewsPage").then((module) => ({
+    default: module.RecruiterInterviewsPage,
+  })),
+);
+const RecruiterNotificationsPage = lazy(() =>
+  import("@/features/recruiter/pages/NotificationsPage").then((module) => ({
+    default: module.RecruiterNotificationsPage,
+  })),
+);
+
+function WorkspaceSuspense({ children }: { children: React.ReactNode }) {
+  return <Suspense fallback={<LoadingScreen label="Loading workspace…" />}>{children}</Suspense>;
+}
 
 function GuestOnly({ children }: { children: React.ReactNode }) {
   const { status, user } = useAuth();
@@ -87,7 +133,78 @@ export function AppRoutes() {
         </Route>
         <Route element={<RequireRole roles={["recruiter"]} />}>
           <Route path="/recruiter" element={<AppLayout />}>
-            <Route index element={<RoleHomePage />} />
+            <Route
+              index
+              element={
+                <WorkspaceSuspense>
+                  <RecruiterDashboardPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="jobs"
+              element={
+                <WorkspaceSuspense>
+                  <RecruiterJobsPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="jobs/new"
+              element={
+                <WorkspaceSuspense>
+                  <RecruiterJobFormPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="jobs/:jobId/edit"
+              element={
+                <WorkspaceSuspense>
+                  <RecruiterJobFormPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="applicants"
+              element={
+                <WorkspaceSuspense>
+                  <RecruiterApplicantsPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="applicants/:applicationId"
+              element={
+                <WorkspaceSuspense>
+                  <RecruiterApplicantDetailPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="interviews"
+              element={
+                <WorkspaceSuspense>
+                  <RecruiterInterviewsPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="notifications"
+              element={
+                <WorkspaceSuspense>
+                  <RecruiterNotificationsPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="profile"
+              element={
+                <WorkspaceSuspense>
+                  <RecruiterProfilePage />
+                </WorkspaceSuspense>
+              }
+            />
           </Route>
         </Route>
         <Route element={<RequireRole roles={["admin"]} />}>

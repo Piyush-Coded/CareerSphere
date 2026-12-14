@@ -1,11 +1,13 @@
 import {
   Bell,
   BriefcaseBusiness,
+  CalendarClock,
   ClipboardList,
   FileText,
   LayoutDashboard,
   MessageSquareText,
   UserRound,
+  Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { UserRole } from "@/lib/api/types";
@@ -29,6 +31,11 @@ export const navByRole: Record<UserRole, NavItem[]> = {
   ],
   recruiter: [
     { to: "/recruiter", label: "Dashboard", icon: LayoutDashboard, end: true },
+    { to: "/recruiter/jobs", label: "Jobs", icon: BriefcaseBusiness },
+    { to: "/recruiter/applicants", label: "Applicants", icon: Users },
+    { to: "/recruiter/interviews", label: "Interviews", icon: CalendarClock },
+    { to: "/recruiter/notifications", label: "Notifications", icon: Bell },
+    { to: "/recruiter/profile", label: "Profile", icon: UserRound },
   ],
   admin: [{ to: "/admin", label: "Overview", icon: LayoutDashboard, end: true }],
 };

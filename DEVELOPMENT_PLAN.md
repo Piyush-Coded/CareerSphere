@@ -1,7 +1,7 @@
 # CareerSphere — Development Plan & Status
 
 > Maintained continuously. Legend: ✅ done · 🚧 in progress · ⬜ pending · ⚠️ blocked
-> Last updated: 2026-12-11
+> Last updated: 2026-12-14
 
 ## Environment baseline
 
@@ -51,13 +51,14 @@
 - AI interview assistant (question generation + answer rubric).
 - Tests: parsing fixtures, scoring invariants, recommendations, skill gap, interviews.
 
-### Phase 7 — Frontend ⬜
-- Design system, auth flow with silent refresh, role-aware shell.
-- Public: landing, job search/detail, company pages.
-- Student: dashboard, profile, resumes/analysis, recommendations, skill gap, applications, interview, notifications, analytics.
-- Recruiter: dashboard, company, jobs, applicants pipeline, analytics.
-- Admin: dashboard, users, companies, jobs moderation, analytics.
-- Loading/error/empty states throughout; responsive layout.
+### Phase 7 — Frontend 🚧
+- ✅ Foundation, auth flow with silent refresh, role-aware shell (M1).
+- ✅ Public website (M2).
+- ✅ Student workspace: dashboard, profile, resumes, job search/detail, applications, interview practice, notifications (M3).
+- ✅ Recruiter workspace: dashboard, recruiter/company profile, jobs, applicant pipeline, interviews, notifications (M4).
+- ⬜ Student recommendations and skill-gap pages.
+- ⬜ Admin: dashboard, users, companies, jobs moderation, analytics.
+- Loading/error/empty states throughout; responsive layout; recruiter routes lazy-loaded.
 
 ### Phase 8 — Integration & automated testing 🚧
 - ✅ Backend pytest suite green on PostgreSQL (184 tests), Ruff clean.
@@ -80,25 +81,25 @@
 
 | # | Module | Backend | Frontend | Tests | Status |
 |---|---|---|---|---|---|
-| 1 | Authentication & authorization | ✅ | ⬜ | ✅ | Backend done |
-| 2 | Student profiles | ✅ | ⬜ | ✅ | Backend done |
-| 3 | Recruiter & company management | ✅ | ⬜ | ✅ | Backend done |
-| 4 | Job posting & management | ✅ | ⬜ | ✅ | Backend done |
-| 5 | Resume upload & parsing | ✅ | ⬜ | ✅ | Backend done |
-| 6 | AI resume evaluation | ✅ | ⬜ | ✅ | Backend done |
+| 1 | Authentication & authorization | ✅ | ✅ | ✅ | Done |
+| 2 | Student profiles | ✅ | ✅ | ✅ | Done |
+| 3 | Recruiter & company management | ✅ | ✅ | ✅ | Done |
+| 4 | Job posting & management | ✅ | ✅ | ✅ | Done |
+| 5 | Resume upload & parsing | ✅ | ✅ | ✅ | Done |
+| 6 | AI resume evaluation | ✅ | ✅ | ✅ | Done |
 | 7 | Job recommendations | ✅ | ⬜ | ✅ | Backend done |
 | 8 | Skill gap analysis | ✅ | ⬜ | ✅ | Backend done |
-| 9 | Application tracking | ✅ | ⬜ | ✅ | Backend done |
-| 10 | Interview preparation & AI assistant | ✅ | ⬜ | ✅ | Backend done |
-| 11 | Notifications | ✅ | ⬜ | ✅ | Backend done |
+| 9 | Application tracking | ✅ | ✅ | ✅ | Done |
+| 10 | Interview preparation & AI assistant | ✅ | ✅ | ✅ | Done |
+| 11 | Notifications | ✅ | ✅ | ✅ | Done |
 | 12 | Admin dashboard | ✅ | ⬜ | ✅ | Backend done |
-| 13 | Analytics & reporting | ✅ | ⬜ | ✅ | Backend done |
+| 13 | Analytics & reporting | ✅ | 🚧 | ✅ | Student + recruiter done; admin pending |
 
 ## Current bugs / blockers
 
-- Brave/browse extension offline at inspection time; ChatGPT review to resume when connected.
 - Docker unavailable locally; container files will be provided and statically validated, not built here.
-- Frontend not started yet; backend API is feature-complete and tested.
+- Student recommendations/skill-gap and the admin workspace are the remaining frontend modules.
+- Playwright E2E suite is planned for the functional-testing phase.
 
 ## Technical decisions log
 
@@ -111,10 +112,9 @@
 
 ## Next task queue
 
-1. Initialize Git repository and commit the tested backend baseline.
-2. Scaffold the React + TypeScript + Tailwind frontend and role-aware shell.
-3. Build public, student, recruiter and admin experiences against the live API.
-4. Add Playwright E2E coverage and verify full-stack integration manually.
-5. Resume ChatGPT milestone review when the browser reconnects; record it in `REVIEW_LOG.md`.
-6. Deliver Docker/Compose, nginx, Postman collection, README and security notes.
+1. Milestone 5 per reviewer: student recommendations and skill-gap pages.
+2. Admin workspace (dashboard, users, companies, jobs moderation, analytics).
+3. Playwright E2E coverage and full-stack journey verification.
+4. Docker/Compose, nginx, Postman collection, README and deployment notes.
+5. Resume reviewer loop; record each milestone in `REVIEW_LOG.md`.
 

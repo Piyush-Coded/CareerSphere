@@ -26,7 +26,7 @@ import { normalizeError } from "@/lib/api/errors";
 import { formatDate, formatStatus } from "@/lib/utils";
 import type { InterviewQuestion } from "@/lib/api/types";
 import { interviewsApi, studentKeys } from "../api";
-import { ConfirmDialog } from "../components/ConfirmDialog";
+import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
 import { interviewAnswerSchema, type InterviewAnswerValues } from "../schemas";
 
 function invalidateInterview(queryClient: ReturnType<typeof useQueryClient>, sessionId: string) {

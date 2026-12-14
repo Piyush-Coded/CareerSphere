@@ -145,7 +145,7 @@ export interface JobCreate {
   salary_min?: number;
   salary_max?: number;
   currency?: string;
-  expires_at?: string;
+  expires_at?: string | null;
   skills?: JobSkillInput[];
   company_id: string;
 }
@@ -568,3 +568,49 @@ export interface AuditLog {
   meta?: Record<string, unknown> | null;
   created_at: string;
 }
+
+// Recruiter scheduled interviews
+export type ScheduledInterviewStatus = "scheduled" | "completed" | "cancelled" | "no_show";
+export type InterviewMode = "video" | "phone" | "onsite";
+
+export interface ScheduledInterviewApplication {
+  id: string;
+  status: ApplicationStatus;
+  student: StudentBrief;
+  job: ApplicationJobBrief;
+}
+
+export interface ScheduledInterview {
+  id: string;
+  application_id: string;
+  recruiter_id: string;
+  student_id: string;
+  scheduled_at: string;
+  duration_minutes: number;
+  mode: InterviewMode;
+  location?: string | null;
+  notes?: string | null;
+  status: ScheduledInterviewStatus;
+  application: ScheduledInterviewApplication;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ScheduledInterviewCreate {
+  application_id: string;
+  scheduled_at: string;
+  duration_minutes?: number;
+  mode?: InterviewMode;
+  location?: string | null;
+  notes?: string | null;
+}
+
+export interface ScheduledInterviewUpdate {
+  scheduled_at?: string;
+  duration_minutes?: number;
+  mode?: InterviewMode;
+  location?: string | null;
+  notes?: string | null;
+  status?: ScheduledInterviewStatus;
+}
+

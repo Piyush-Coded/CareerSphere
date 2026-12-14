@@ -216,10 +216,16 @@ export function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const nav = user ? navForRole(user.role) : [];
+  const notificationsEnabled = user?.role === "student" || user?.role === "recruiter";
+  const notificationsPath =
+    user?.role === "recruiter" ? "/recruiter/notifications" : "/student/notifications";
   const unread = useQuery({
-    queryKey: studentKeys.unreadNotifications,
+    queryKey:
+      user?.role === "recruiter"
+        ? ["recruiter", "notifications", "unread-count"]
+        : studentKeys.unreadNotifications,
     queryFn: notificationsApi.unreadCount,
-    enabled: user?.role === "student",
+    enabled: notificationsEnabled,
   });
 
   async function handleLogout() {
@@ -318,9 +324,9 @@ export function AppLayout() {
                   : "Student workspace"}
             </p>
           </div>
-          {user?.role === "student" ? (
+          {notificationsEnabled ? (
             <Link
-              to="/student/notifications"
+              to={notificationsPath}
               aria-label={`Notifications${unread.data ? `, ${unread.data} unread` : ""}`}
               className="relative rounded-md p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >

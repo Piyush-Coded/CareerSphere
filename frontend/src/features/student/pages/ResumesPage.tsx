@@ -32,7 +32,7 @@ import { MAX_RESUME_MB, formatBytes, saveBlob, validateResumeFile } from "@/lib/
 import type { Resume, ResumeAnalysis } from "@/lib/api/types";
 import { formatDate } from "@/lib/utils";
 import { resumesApi, studentKeys } from "../api";
-import { ConfirmDialog } from "../components/ConfirmDialog";
+import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
 
 function AnalysisDialog({
   analysis,

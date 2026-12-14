@@ -52,6 +52,19 @@ class InterviewStatus(enum.StrEnum):
     COMPLETED = "completed"
 
 
+class ScheduledInterviewStatus(enum.StrEnum):
+    SCHEDULED = "scheduled"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+    NO_SHOW = "no_show"
+
+
+class InterviewMode(enum.StrEnum):
+    VIDEO = "video"
+    PHONE = "phone"
+    ONSITE = "onsite"
+
+
 class NotificationType(enum.StrEnum):
     APPLICATION = "application"
     STATUS = "status"

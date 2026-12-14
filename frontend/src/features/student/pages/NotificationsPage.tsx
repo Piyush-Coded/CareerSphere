@@ -23,7 +23,7 @@ import { normalizeError } from "@/lib/api/errors";
 import type { NotificationType } from "@/lib/api/types";
 import { formatDateTime } from "@/lib/utils";
 import { notificationsApi, studentKeys } from "../api";
-import { ConfirmDialog } from "../components/ConfirmDialog";
+import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
 import { studentNotificationLink } from "../utils";
 
 const PAGE_SIZE = 15;

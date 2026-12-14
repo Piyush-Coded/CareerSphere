@@ -21,10 +21,12 @@ from app.models.enums import (
     ApplicationStatus,
     EmploymentType,
     ExperienceLevel,
+    InterviewMode,
     InterviewStatus,
     JobStatus,
     NotificationType,
     ResumeStatus,
+    ScheduledInterviewStatus,
     UserRole,
 )
 from app.models.interview import InterviewSession
@@ -32,6 +34,7 @@ from app.models.job import Job, JobSkill, SavedJob
 from app.models.notification import Notification
 from app.models.profile import Education, Experience, StudentProfile, StudentSkill
 from app.models.resume import Resume
+from app.models.scheduled_interview import ScheduledInterview
 from app.models.user import User
 from app.services.interview import generate_questions
 from app.services.profiles import get_or_create_skill
@@ -658,7 +661,7 @@ def seed() -> None:
             db.add(app)
             return app
 
-        application(
+        alex_frontend_app = application(
             alex,
             frontend_job,
             alex_resume,
@@ -682,7 +685,7 @@ def seed() -> None:
             "Excited about the mentorship-focused full-stack role.",
             [],
         )
-        application(
+        jamie_data_app = application(
             jamie,
             data_job,
             jamie_resume,
@@ -721,6 +724,37 @@ def seed() -> None:
         )
         db.add(SavedJob(student_id=alex.id, job_id=backend_job.id))
         db.add(SavedJob(student_id=jamie.id, job_id=junior_job.id))
+        db.flush()
+        db.add_all(
+            [
+                ScheduledInterview(
+                    application_id=alex_frontend_app.id,
+                    recruiter_id=recruiter.id,
+                    student_id=alex.id,
+                    scheduled_at=(now + timedelta(days=2)).replace(
+                        hour=10, minute=30, second=0, microsecond=0
+                    ),
+                    duration_minutes=45,
+                    mode=InterviewMode.VIDEO,
+                    location="https://meet.example.com/novatech-frontend",
+                    notes="Portfolio walkthrough followed by a React pairing exercise.",
+                    status=ScheduledInterviewStatus.SCHEDULED,
+                ),
+                ScheduledInterview(
+                    application_id=jamie_data_app.id,
+                    recruiter_id=recruiter.id,
+                    student_id=jamie.id,
+                    scheduled_at=(now + timedelta(days=1)).replace(
+                        hour=14, minute=0, second=0, microsecond=0
+                    ),
+                    duration_minutes=60,
+                    mode=InterviewMode.VIDEO,
+                    location="https://meet.example.com/novatech-data",
+                    notes="SQL and experimentation case study.",
+                    status=ScheduledInterviewStatus.SCHEDULED,
+                ),
+            ]
+        )
 
         interview = InterviewSession(
             student_id=jamie.id,
@@ -742,6 +776,15 @@ def seed() -> None:
                     title="Application update: Screening",
                     message="Your application for Frontend Engineer at NovaTech Labs is now screening.",
                     link="/applications",
+                ),
+                Notification(
+                    user_id=alex.id,
+                    type=NotificationType.INTERVIEW,
+                    title="Interview scheduled: Frontend Engineer",
+                    message=(
+                        "NovaTech Labs scheduled a video call for your Frontend Engineer application."
+                    ),
+                    link="/student/interviews",
                 ),
                 Notification(
                     user_id=recruiter.id,

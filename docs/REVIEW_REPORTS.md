@@ -85,3 +85,81 @@ Security notes:
 Next milestone: 4 (to be assigned by the reviewer).
 
 Stopping after Milestone 3 and waiting for the Milestone 4 instruction.
+
+---
+
+## CAREERSPHERE — MILESTONE 4 REPORT
+
+Status: COMPLETE
+
+Implemented:
+- Recruiter workspace with eight lazy-loaded routes: dashboard, profile, jobs, job create, job edit,
+  applicants, applicant detail, interviews and notifications.
+- Dashboard: live totals, published jobs, applications, unique candidates, hire count, average match,
+  pipeline breakdown, top jobs, upcoming interviews and recent pipeline activity from the analytics API.
+- Recruiter/company profile: recruiter identity, headline, bio, contact fields; company create/edit for
+  one or more companies; no mock data.
+- Jobs: search and status/employment/level filters, server pagination, create/edit form with company,
+  logistics, salary, expiry, remote flag and skills; save draft or save-and-publish with client-side
+  publish validation; close, publish and delete actions.
+- Applicants: filters by candidate, job and status; pagination; candidate card with match score.
+- Applicant detail: candidate profile, experience, education, skills, cover letter, event timeline,
+  authorized resume metadata/download, pipeline status updates with notes and scheduling panel.
+- Interviews: upcoming/all views, status filter, pagination, reschedule, completed, no-show and cancel.
+- Notifications: unread count and filter, mark read, mark all read, delete, pagination; recruiter bell in
+  the app shell; backend notification links mapped to recruiter routes.
+- Backend extension: scheduled-interview module (`/api/v1/interview-schedules`) with row-locked
+  application checks, one active interview per application, past/naive-time and terminal-state guards,
+  notifications, seed data, 9 tests; `/jobs/mine` gained q/employment_type/experience_level filters.
+- Shared `ConfirmDialog` moved to `components/feedback` and reused by student and recruiter flows.
+
+Files created:
+- frontend/src/features/recruiter/api.ts, schemas.ts, utils.ts
+- frontend/src/features/recruiter/pages/{Dashboard,Profile,Jobs,JobForm,Applicants,ApplicantDetail,Interviews,Notifications}Page.tsx
+- frontend/src/features/recruiter/components/{ScheduleInterviewDialog,StatusUpdateDialog}.tsx
+- frontend/src/components/feedback/ConfirmDialog.tsx
+- backend/app/models/scheduled_interview.py, schemas/scheduled_interview.py, api/routes/scheduled_interviews.py
+- backend/alembic/versions/b6f5daf4d3c0_scheduled_interviews.py
+- backend/tests/test_scheduled_interviews.py
+
+Files modified:
+- frontend/src/app/{router.tsx,navigation.ts}, app/layouts/AppLayout.tsx
+- frontend/src/lib/api/types.ts
+- backend/app/{main.py,models/__init__.py,seed.py}, api/routes/jobs.py
+- backend/tests/test_jobs.py
+
+Verification (actual):
+- Backend: 198 pytest tests green; Ruff clean; migration b6f5daf4d3c0 applied; seed re-run clean.
+- npm run typecheck: PASS
+- npm run lint: PASS (0 errors; 2 pre-existing react-refresh warnings)
+- npm run test: PASS — 5 files / 32 tests
+- npm run build: PASS — recruiter pages emitted as separate lazy chunks
+
+Live browser verification (Brave, live FastAPI + PostgreSQL, recruiter account):
+- Created and published a job with 4 skills, salary range, expiry and remote flag.
+- Student applied; application appeared with 58% match; detail showed profile, cover letter, timeline and resume.
+- Resume download authorized for the owning recruiter (200, 1233 bytes); second recruiter got 403.
+- Applied → Screening with note; timeline event and student notification created; dashboard activity updated.
+- Scheduled an interview from the applicant page; all three interviews appeared on the schedule page.
+- Marked the new interview completed; it left the upcoming list and remained in history.
+- Cross-recruiter isolation: application, resume detail/download, job update → 403; own schedules → empty.
+- Analytics matched live data: jobs, applications, average match, pipeline, upcoming interviews.
+- Console: 0 errors; mobile 390×844: no horizontal overflow.
+
+Known issues:
+- Student recommendations and skill-gap pages remain to be built.
+- Admin workspace remains to be built.
+- Playwright E2E remains scheduled for the testing milestone.
+- Production bundle still emits a chunk-size advisory.
+- 2 pre-existing fast-refresh lint warnings in auth-context.tsx unchanged.
+
+Security notes:
+- Access token remains memory-only; refresh stays httpOnly; no tokens in storage.
+- Recruiters can only read/update their own companies, jobs, applications, resumes and interviews;
+  backend ownership is enforced and verified with a second recruiter account.
+- Recruiters cannot withdraw applications; only allowed pipeline transitions are offered and enforced.
+- No secrets or personal data were sent to the review chat.
+
+Next milestone: 5 (to be assigned by the reviewer).
+
+Stopping after Milestone 4 and waiting for the Milestone 5 instruction.

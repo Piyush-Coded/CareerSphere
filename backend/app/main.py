@@ -24,6 +24,7 @@ from app.api.routes import (
     notifications,
     recommendations,
     resumes,
+    scheduled_interviews,
     skills,
     students,
 )
@@ -116,6 +117,7 @@ def create_app() -> FastAPI:
         applications,
         recommendations,
         interviews,
+        scheduled_interviews,
         notifications,
         analytics,
         admin,

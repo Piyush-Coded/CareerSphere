@@ -8,6 +8,7 @@ from app.models.job import Job, JobSkill, SavedJob
 from app.models.notification import Notification
 from app.models.profile import Education, Experience, Skill, StudentProfile, StudentSkill
 from app.models.resume import Resume, ResumeAnalysis
+from app.models.scheduled_interview import ScheduledInterview
 from app.models.user import RefreshToken, User
 
 __all__ = [
@@ -25,6 +26,7 @@ __all__ = [
     "Resume",
     "ResumeAnalysis",
     "SavedJob",
+    "ScheduledInterview",
     "Skill",
     "StudentProfile",
     "StudentSkill",

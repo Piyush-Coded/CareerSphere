@@ -13,7 +13,8 @@
 | 2026-12-12 | Backend hardening (H1–H3, M1) | All blocking findings fixed and tested |
 | 2026-12-12 | Frontend milestone 1 — auth, design system, role shell | Accepted |
 | 2026-12-12 | Frontend milestone 2 — public website | Accepted |
-| 2026-12-14 | Frontend milestone 3 — student dashboard | Complete, submitted |
+| 2026-12-14 | Frontend milestone 3 — student dashboard | Accepted |
+| 2026-12-14 | Frontend milestone 4 — recruiter workspace | Complete, submitted |
 
 ## 1. Backend milestone 1 review (2026-12-11)
 
@@ -90,10 +91,45 @@ Live verification against PostgreSQL-backed FastAPI (student `student@careersphe
 
 **Verdict: submitted, awaiting reviewer response.**
 
+## 5. Frontend milestone 4 — recruiter workspace (2026-12-14)
+
+Scope: recruiter dashboard, recruiter/company profile, job management and publishing, applicant
+pipeline, resume access, scheduled interviews, notifications, real analytics.
+
+Backend extension (required for M4): scheduled-interview module (`/api/v1/interview-schedules`) with
+one active interview per application, terminal/past-time guards, notifications, seed data and 9 tests;
+`/jobs/mine` gained `q`, `employment_type` and `experience_level` filters. Migration
+`b6f5daf4d3c0_scheduled_interviews` applied.
+
+Delivered: `features/recruiter/*` (API client, schemas, utils, 7 pages, schedule/status dialogs),
+route-level lazy loading for every recruiter page, recruiter navigation, shared `ConfirmDialog`
+in `components/feedback`, recruiter bell/notifications in `AppLayout`.
+
+Live verification against PostgreSQL-backed FastAPI (recruiter `recruiter@careersphere.dev`):
+
+- Created and published a job from the form (4 skills, salary, expiry, remote) → appeared in job list
+  and public job API with status `published`.
+- Student applied → recruiter applicant list, detail profile, cover letter, timeline, resume metadata.
+- Resume detail/download: owner `200`, 1233 bytes, `text/plain`; second recruiter `403`.
+- Status update `applied → screening` with note → timeline event, student notification, dashboard activity.
+- Scheduled interview from the applicant page → candidate notified, appears in applicant panel,
+  interview schedule page and dashboard. Marked completed → removed from upcoming, visible in history.
+- Cross-recruiter isolation: second recruiter got `403` for the application, resume detail/download,
+  job update and empty interview list; owner job update `200`.
+- Analytics: 8 jobs / 8 published, 7 applications, 64% average match, pipeline breakdown, upcoming
+  interviews and recent activity all from `/analytics/recruiter` and related endpoints.
+- Console: 0 errors; mobile 390×844: no horizontal overflow on the interview schedule page.
+
+Fixed during verification: schedule dialog on the applicant page now locks the application selector
+(`lockApplication`), which previously rendered an empty selector.
+
+**Verdict: submitted, awaiting reviewer response.**
+
 ## Open review threads
 
-1. Milestone 4 instruction to be issued by the reviewer.
-2. Playwright end-to-end suite is planned for Milestone 6; not installed yet.
-3. Production bundle currently warns about a >500 kB chunk; route-level code splitting is queued for
-   the performance milestone.
-4. Docker build remains unverifiable locally (Docker not installed); artifacts will be static-validated.
+1. Milestone 5 instruction to be issued by the reviewer.
+2. Student recommendations and skill-gap pages, plus the admin workspace, remain to be built.
+3. Playwright end-to-end suite is planned for the testing milestone; not installed yet.
+4. Production bundle still emits a chunk-size advisory; recruiter routes are now split, shared vendor
+   chunks remain for the performance milestone.
+5. Docker build remains unverifiable locally (Docker not installed); artifacts will be static-validated.

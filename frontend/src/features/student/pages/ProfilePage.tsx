@@ -43,7 +43,7 @@ import type {
 } from "@/lib/api/types";
 import { formatDate } from "@/lib/utils";
 import { profileApi, studentKeys } from "../api";
-import { ConfirmDialog } from "../components/ConfirmDialog";
+import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
 import {
   educationSchema,
   experienceSchema,
