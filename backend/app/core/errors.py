@@ -1,8 +1,12 @@
 """Domain exceptions mapped to consistent JSON error responses."""
 
+import logging
+
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+
+logger = logging.getLogger("careersphere")
 
 
 class AppError(Exception):
@@ -51,8 +55,18 @@ def register_exception_handlers(app: FastAPI) -> None:
         return JSONResponse(status_code=exc.status_code, content={"detail": exc.message}, headers=headers)
 
     @app.exception_handler(IntegrityError)
-    async def integrity_error_handler(_: Request, __: IntegrityError) -> JSONResponse:
+    async def integrity_error_handler(_: Request, exc: IntegrityError) -> JSONResponse:
+        logger.warning("Database integrity conflict: %s", type(exc.orig).__name__ if exc.orig else type(exc).__name__)
         return JSONResponse(
             status_code=status.HTTP_409_CONFLICT,
             content={"detail": "The request conflicts with existing data"},
+        )
+
+    @app.exception_handler(SQLAlchemyError)
+    async def sqlalchemy_error_handler(_: Request, exc: SQLAlchemyError) -> JSONResponse:
+        # Avoid leaking schema/SQL details. This commonly indicates missing migrations or DB misconfiguration.
+        logger.exception("Unhandled database error")
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"detail": "Service temporarily unavailable. Please try again later."},
         )

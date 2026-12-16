@@ -200,6 +200,14 @@ export function AppRoutes() {
         }
       />
       <Route
+        path="/register"
+        element={
+          <GuestOnly>
+            <Navigate to="/register/student" replace />
+          </GuestOnly>
+        }
+      />
+      <Route
         path="/register/student"
         element={
           <GuestOnly>
