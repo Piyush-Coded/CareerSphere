@@ -1,11 +1,6 @@
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { formatStatus } from "@/lib/utils";
-import type {
-  ApplicationStatus,
-  InterviewStatus,
-  JobStatus,
-  ResumeStatus,
-} from "@/lib/api/types";
+import type { ApplicationStatus, InterviewStatus, JobStatus, ResumeStatus } from "@/lib/api/types";
 
 type Variant = NonNullable<BadgeProps["variant"]>;
 

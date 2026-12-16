@@ -1,0 +1,173 @@
+ChatGPT said:
+CAREERSPHERE A2 — TECHNICAL REVIEW
+INVESTIGATE
+
+Decision: INVESTIGATE
+
+The implementation report is technically encouraging, but I am not accepting A2 as fully verified yet.
+
+What passes my initial review
+
+Area
+
+	
+
+Assessment
+
+Local storage remains default
+
+	
+
+Pass
+
+Private R2 architecture
+
+	
+
+Pass
+
+Existing 5 MB upload limit
+
+	
+
+Pass
+
+Existing authorization helpers preserved
+
+	
+
+Pass
+
+No database migration
+
+	
+
+Pass
+
+Synchronous operations outside async event loop
+
+	
+
+Pass
+
+Temporary-file cleanup
+
+	
+
+Reported pass
+
+Compensating operations
+
+	
+
+Reported pass
+
+Full DB-backed tests
+
+	
+
+Not verified
+
+What remains unresolved
+
+There are two important verification gaps.
+
+1. Database-backed integration tests
+
+The 12 fixture setup errors mean the database-dependent tests did not execute. This leaves actual database transaction behavior and object-storage consistency insufficiently verified.
+
+2. Actual code review
+
+I have received the implementation report, not the complete source diff. I cannot independently confirm the storage lifecycle, streaming behavior, transaction boundaries or error handling from the report alone.
+
+Next instructions for OpenCode
+Writing
+CHATGPT DECISION — CAREERSPHERE A2
+
+Decision: INVESTIGATE
+
+The A2 implementation report is accepted as a preliminary verification report, not final technical acceptance.
+
+Required next steps
+
+Inspect the complete Git diff for every A2 file.
+
+Review storage.py, config.py, resumes.py and test_resume_storage.py.
+
+Audit upload, download, reparse and delete transaction consistency.
+
+Verify StreamingResponse does not use closed files or prematurely cleaned temporary files.
+
+Verify temporary files are cleaned on every success and exception path.
+
+Verify object deletion and database rollback/compensation behavior.
+
+Verify R2 credentials are validated without exposing them.
+
+Check whether object keys are restricted to the expected resumes/ prefix.
+
+Confirm local storage behavior remains backward-compatible.
+
+Testing requirement
+
+The full database-backed test suite must eventually execute successfully against PostgreSQL.
+
+Do not install Docker or run containers.
+
+Do not create cloud resources or use production databases.
+
+If PostgreSQL testing cannot be performed without additional infrastructure, report the exact blocker and propose a lightweight testing environment.
+
+Restrictions
+
+Do not make unrelated changes.
+
+Preserve all pre-existing dirty work.
+
+No GitHub operations.
+
+No commits or pushes.
+
+No cloud resources.
+
+No R2 bucket creation.
+
+No deployment.
+
+No authentication/security weakening.
+
+Deliverable
+
+Return:
+
+Exact files reviewed.
+
+Important code findings.
+
+Any defects discovered.
+
+Test results.
+
+Remaining risks.
+
+Recommended final decision.
+
+STOP after the audit and report. Do not expand scope.
+
+My next acceptance criteria
+
+A2 will be accepted when:
+
+The code audit finds no unresolved data-integrity or authorization defects.
+
+Existing local-storage tests pass.
+
+Storage-specific tests pass.
+
+PostgreSQL-backed integration tests pass.
+
+No unrelated project changes are introduced.
+
+A1 remains deferred. Do not create frontend/vercel.json yet.
+
+The development-review loop should continue automatically through this investigation and return the actual findings to this conversation. No additional owner confirmation is needed for this routine review.

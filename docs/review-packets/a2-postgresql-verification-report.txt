@@ -1,0 +1,135 @@
+CAREERSPHERE RC1 — A2 POSTGRESQL VERIFICATION REPORT
+
+Status: VERIFICATION COMPLETE. Final A2 acceptance pending ChatGPT review.
+Authorization: Owner explicitly granted temporary portable PostgreSQL testing for CareerSphere A2 only.
+Scope: A2 storage/resume tests against an isolated temporary PostgreSQL database. No A1, GitHub, cloud, deployment, Docker, SQLite, production database, existing database modification, or auth/security change.
+
+1. Selected build and source (reported before starting)
+- Version: PostgreSQL 16.16, EDB Windows x64 binaries build 16.16-4.
+- Source page: https://www.enterprisedb.com/download-postgresql-binaries
+- Download redirect: https://sbp.enterprisedb.com/getfile.jsp?fileid=1260830
+- Final URL observed from HEAD: https://get.enterprisedb.com/postgresql/postgresql-16.16-4-windows-x64-binaries.zip
+- Expected size: 378074150 bytes.
+- Expected SHA-256: 0e826c1a89861d42ebd2cbbb39a98a6ee500e5a4777851b28649351813a9dd96
+- Temporary root: C:\Users\piyus\AppData\Local\Temp\opencode\cs-pg16-verify
+- Loopback endpoint: 127.0.0.1:55432
+- Test database/role: careersphere_test / careersphere_test
+
+2. Pre-flight results
+- AUTHORIZATION=OWNER GRANTED: temporary portable PostgreSQL testing for CareerSphere A2 only
+- TEMP_ROOT_EXISTS=false
+- PORT_FREE=true
+- BRANCH=main
+- HEAD=e148c814d7c1d51af212005d1c740bab14a37940
+- MODIFIED=55
+- UNTRACKED=23
+- REMOTE_COUNT=0
+- PREFLIGHT_OK
+
+3. Integrity verification
+Published checksum URL: https://get.enterprisedb.com/postgresql/postgresql-16.16-4-windows-x64-binaries.zip.sha256
+Published checksum line:
+0e826c1a89861d42ebd2cbbb39a98a6ee500e5a4777851b28649351813a9dd96  postgresql-16.16-4-windows-x64-binaries.zip
+
+- PUBLISHED_CHECKSUM_OK=0e826c1a89861d42ebd2cbbb39a98a6ee500e5a4777851b28649351813a9dd96
+- DOWNLOADED_BYTES=378074150
+- ACTUAL_SHA256=0e826c1a89861d42ebd2cbbb39a98a6ee500e5a4777851b28649351813a9dd96
+- CHECKSUM_VERIFIED
+
+4. Extraction and version evidence
+- POSTGRES_VERSION=postgres (PostgreSQL) 16.16
+- PGCTL_VERSION=pg_ctl (PostgreSQL) 16.16
+- VERSION_OK
+- BIN_DIR=C:\Users\piyus\AppData\Local\Temp\opencode\cs-pg16-verify\pgsql\bin
+
+5. Database isolation evidence
+- DATA_DIR=C:\Users\piyus\AppData\Local\Temp\opencode\cs-pg16-verify\data
+- initdb succeeded with locale C, UTF8, trust auth, superuser careersphere_test.
+- LISTENER=127.0.0.1:55432
+- LOOPBACK_ONLY_OK
+- PGCTL_STATUS=pg_ctl: server is running (PID: 6116)
+  C:/Users/piyus/AppData/Local/Temp/opencode/cs-pg16-verify/pgsql/bin/postgres.exe "-D" "C:/Users/piyus/AppData/Local/Temp/opencode/cs-pg16-verify/data" "-h" "127.0.0.1" "-p" "55432"
+- DATABASE_CREATED=careersphere_test
+- DB_IDENTITY=careersphere_test|127.0.0.1|55432
+- DATABASES=careersphere_test,postgres,template0,template1
+- DB_ISOLATION_OK
+- PostgreSQL server log confirmed: listening on IPv4 address "127.0.0.1", port 55432; database system ready to accept connections.
+
+6. Test execution
+Working directory: D:\CareerSphere\backend
+Process-local environment override only:
+TEST_DATABASE_URL=postgresql+psycopg://careersphere_test@127.0.0.1:55432/careersphere_test
+
+Exact command:
+python -m pytest tests/test_resume_storage.py tests/test_resumes.py -q
+
+Verbatim pytest output (also saved in docs/review-packets/a2-postgresql-test-output.txt):
+..............................................                           [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\CareerSphere\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+app\core\errors.py:37
+  D:\CareerSphere\backend\app\core\errors.py:37: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    class ValidationError(AppError):
+
+.venv\Lib\site-packages\_pytest\cacheprovider.py:475
+  D:\CareerSphere\backend\.venv\Lib\site-packages\_pytest\cacheprovider.py:475: PytestCacheWarning: could not create cache path D:\CareerSphere\backend\.pytest_cache\v\cache\nodeids: [WinError 5] Access is denied: 'D:\\CareerSphere\\backend\\.pytest_cache\\v\\cache'
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+- PROGRESS_DOTS=46
+- PYTEST_EXIT=0
+- Result: 46 tests passed. No failed or errored tests.
+- Warnings are deprecation/cache warnings only; the pytest cache warning is not a test failure and did not change tracked project files.
+
+7. Transaction, rollback and compensation evidence covered by passing tests
+Storage tests:
+- test_stage_commit_download_and_delete
+- test_temp_files_are_cleaned_on_validation_failure
+- test_write_failure_does_not_persist_object
+- test_delete_failure_is_reported
+- test_database_failure_restores_object
+- test_restore_failure_reports_integrity_error
+- test_storage_failure_leaves_no_database_record
+- test_size_limit_is_enforced_without_persisting_object
+- test_upload_validation_errors_do_not_persist
+Resume route tests include:
+- test_download_returns_original_bytes
+- test_primary_resume_rotation_and_deletion
+- test_students_cannot_access_other_resumes
+- test_recruiter_access_requires_application_relationship
+- test_admin_can_access_any_resume
+- test_anonymous_cannot_access_resumes
+
+8. Cleanup evidence
+- Server stop: waiting for server to shut down....... done; server stopped.
+- SERVER_STOPPED
+- TEMP_POSTGRES_PROCESSES=0
+- PORT_55432_LISTENERS=0
+- PORT_RELEASED
+- CLEANUP_REMOVED=C:\Users\piyus\AppData\Local\Temp\opencode\cs-pg16-verify
+- CLEANUP_OK
+- The temporary archive, extracted binaries, data directory, log and checksum file were removed.
+- The pytest evidence file under docs/review-packets/ was retained as project documentation.
+
+9. Post-test project state
+- BRANCH=main
+- HEAD=e148c814d7c1d51af212005d1c740bab14a37940
+- MODIFIED=55
+- UNTRACKED=23
+- REMOTE_COUNT=0
+- git diff --check on updated docs: exit 0
+
+10. Boundary confirmation
+- No Docker or containers.
+- No SQLite.
+- No cloud database or cloud resource.
+- No production or pre-existing database was used, migrated, truncated or modified.
+- No change to authentication, JWT, cookies, CORS or security architecture.
+- No A1 implementation, GitHub configuration, commit, push or deployment.
+- All pre-existing uncommitted work remains preserved.
+
+Next step: send this evidence to ChatGPT through the verified bridge and wait for its final A2 acceptance decision. Do not proceed to A1 or any other gated phase without a new owner authorization.

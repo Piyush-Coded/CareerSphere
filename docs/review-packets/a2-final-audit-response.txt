@@ -1,0 +1,201 @@
+ChatGPT said:
+CAREERSPHERE A2 — FINAL AUDIT DECISION
+MODIFY — two outstanding requirements
+
+Decision: MODIFY
+
+The code audit found no demonstrated user-exploitable authorization defect or confirmed data-corruption bug. The implementation is close to acceptance, but I will not mark A2 fully accepted yet.
+
+1. Required correction: object-key prefix validation
+Required
+
+OpenCode must enforce storage-key restrictions centrally in both storage backends.
+
+Rules:
+
+Only keys beginning with resumes/ are accepted.
+
+Reject absolute paths, .., traversal sequences and unexpected separators.
+
+Validate keys before upload, download, delete, exists and temporary-file retrieval.
+
+Keep UUID-generated filenames.
+
+Add tests for malicious and malformed keys.
+
+This is defense-in-depth, not a finding of an existing exploitable vulnerability.
+
+2. Database integration verification
+Outstanding
+
+The database-backed tests must eventually pass.
+
+However, I am changing the testing approach:
+
+Do not install Docker.
+
+Do not create a cloud database.
+
+Do not install a heavy development stack on the laptop.
+
+Do not use SQLite as a substitute.
+
+Investigate a lightweight PostgreSQL test environment that does not burden the laptop.
+
+The current 7 passing dependency-free checks are useful, but they do not prove PostgreSQL transaction consistency.
+
+3. Other findings
+
+Finding
+
+	
+
+Decision
+
+Missing Content-Length
+
+	
+
+Acceptable for now
+
+Local download deletion race
+
+	
+
+Low-priority; document
+
+Mocked R2 operations
+
+	
+
+Acceptable for current unit testing
+
+Existing authorization checks
+
+	
+
+Preserve unchanged
+
+Temporary-file cleanup
+
+	
+
+Retain tests
+
+Database compensation
+
+	
+
+Requires PostgreSQL verification
+
+Instructions to OpenCode
+Writing
+CHATGPT DECISION — A2 AUDIT
+
+Decision: MODIFY
+
+A2 is close to acceptance. Two requirements remain.
+
+Task 1 — Storage key hardening
+
+Implement centralized key validation in the storage abstraction.
+
+Requirements:
+
+Only accept keys under resumes/.
+
+Reject traversal, absolute paths and malformed keys.
+
+Validate all storage operations.
+
+Preserve UUID-generated object keys.
+
+Apply validation to local and R2 backends.
+
+Add positive and negative tests.
+
+This is an authorized, narrowly scoped correction under the existing A2 implementation authorization.
+
+Task 2 — PostgreSQL integration test investigation
+
+Investigate a lightweight PostgreSQL test environment.
+
+Constraints:
+
+No Docker.
+
+No local heavy services.
+
+No cloud resources.
+
+No production database.
+
+No SQLite substitution.
+
+No destructive operations.
+
+Do not install PostgreSQL or create a cloud database without separate authorization.
+
+Report the lightest feasible testing option and its resource requirements.
+
+Required verification
+
+Run:
+
+Storage-specific tests.
+
+Existing local-storage tests.
+
+Ruff.
+
+Compile checks.
+
+Full diff review.
+
+Git diff --check.
+
+Preserve all unrelated uncommitted changes.
+
+Restrictions
+
+No A1 implementation.
+
+No Vercel configuration.
+
+No R2 bucket creation.
+
+No cloud deployment.
+
+No GitHub operations.
+
+No commits or pushes.
+
+No authentication/security-model changes.
+
+Deliverable
+
+Return the key-hardening diff, test results, PostgreSQL testing recommendation and remaining blockers.
+
+STOP after reporting.
+
+A2 remains conditionally accepted pending PostgreSQL-backed integration verification.
+
+Project status
+
+A2 architecture: approved.
+
+A2 implementation: substantially complete, conditional acceptance.
+
+Key-prefix hardening: next task.
+
+PostgreSQL integration: outstanding.
+
+A1 Vercel proxy: deferred.
+
+Cloud deployment: not started.
+
+Git state: preserve all existing changes.
+
+My decision is to finish the small security correction now, without putting additional load on your laptop, before advancing CareerSphere toward deployment.
+
+ChatGPT can make mistakes. Check important info.

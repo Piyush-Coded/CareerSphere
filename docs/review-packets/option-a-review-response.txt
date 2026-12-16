@@ -1,0 +1,24 @@
+﻿CAREERSPHERE — OPTION A REVIEW
+
+MODIFY Bridge verified
+The specification is a good implementation baseline. It preserves the existing authentication model and avoids an unnecessary database migration.
+
+However, I want five technical corrections before approving implementation.
+
+Required modifications
+1. Preserve upload streaming
+Do not load entire resume files into memory unnecessarily. Keep the existing upload-size validation. Stream uploads to storage where practical. Use a temporary file for document parsing if the existing parser requires a filesystem path. Delete temporary files after parsing, including on errors.
+2. Keep storage operations consistent
+The storage abstraction must support: Upload: Store using a server-generated UUID key; Download: Retrieve private object through authenticated backend; Reparse: Retrieve object and pass it to existing parser; Delete: Delete object and corresponding database record safely. Preserve _owned_resume() and _can_access() exactly.
+3. Avoid blocking FastAPI
+Boto3 is synchronous. Do not execute lengthy S3 operations directly on the asynchronous event loop. Use an appropriate threadpool or equivalent execution strategy.
+4. Confirm the database assumption
+The claim that Resume.file_path can store an R2 object key is conditional. Before implementation, verify SQLAlchemy column type and length, existing path validation, every location that reads or modifies file_path, whether any other service assumes the file exists locally. No migration is approved at this stage.
+5. Keep upload limit at 5 MB initially
+Do not increase MAX_UPLOAD_MB to 10 MB yet. Verify the proxy's actual request-body behavior with the existing 5 MB limit first. Treat 10 MB support as a separate decision.
+
+Authorization status
+Update implementation specification: Approved; Inspect relevant source code before implementation: Approved; Add frontend/vercel.json: Not authorized; Implement R2 storage adapter: Not authorized; Install boto3: Not authorized; Change database schema: Not authorized; Create R2 bucket/cloud resources: Not authorized; GitHub operations: Not authorized; Deployment: Not authorized.
+
+Next action
+Update specification and implementation checklist in existing handoff documentation. Then send revised spec through verified bridge, capture actual response, and stop. No implementation authorization is granted.

@@ -213,7 +213,9 @@ export function RecruiterApplicantsPage() {
                         </Link>
                         <ApplicationStatusBadge status={application.status} />
                         {application.match_score != null ? (
-                          <Badge variant="outline">{Math.round(application.match_score)}% match</Badge>
+                          <Badge variant="outline">
+                            {Math.round(application.match_score)}% match
+                          </Badge>
                         ) : null}
                       </div>
                       <p className="mt-0.5 text-sm text-muted-foreground">

@@ -43,6 +43,13 @@ class Settings(BaseSettings):
     upload_dir: Path = Path("uploads")
     max_upload_mb: int = Field(default=5, ge=1, le=20)
 
+    storage_backend: Literal["local", "r2"] = "local"
+    r2_account_id: str | None = None
+    r2_bucket: str | None = None
+    r2_access_key_id: str | None = None
+    r2_secret_access_key: str | None = None
+    r2_endpoint_url: str | None = None
+
     rate_limit_per_minute: int = Field(default=10, ge=1, le=1000)
 
     ai_provider: Literal["local", "openai"] = "local"
@@ -81,6 +88,17 @@ class Settings(BaseSettings):
                 raise ValueError("Wildcard CORS is not allowed in production")
             if self.ai_provider == "openai" and not self.ai_api_key:
                 raise ValueError("AI_API_KEY is required when AI_PROVIDER=openai")
+        return self
+
+    @model_validator(mode="after")
+    def validate_storage(self) -> "Settings":
+        if self.storage_backend == "r2":
+            if not self.r2_bucket:
+                raise ValueError("R2_BUCKET is required when STORAGE_BACKEND=r2")
+            if not self.r2_endpoint_url and not self.r2_account_id:
+                raise ValueError("R2_ACCOUNT_ID is required when STORAGE_BACKEND=r2")
+            if not self.r2_access_key_id or not self.r2_secret_access_key:
+                raise ValueError("R2 credentials are required when STORAGE_BACKEND=r2")
         return self
 
     @property

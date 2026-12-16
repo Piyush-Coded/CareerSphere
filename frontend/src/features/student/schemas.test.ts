@@ -88,20 +88,20 @@ describe("experienceSchema", () => {
   });
 
   it("accepts a current role without an end date", () => {
-    expect(
-      experienceSchema.safeParse({ ...base, is_current: true, end_date: "" }).success,
-    ).toBe(true);
+    expect(experienceSchema.safeParse({ ...base, is_current: true, end_date: "" }).success).toBe(
+      true,
+    );
   });
 });
 
 describe("application and interview schemas", () => {
   it("limits cover letters to 4000 characters", () => {
-    expect(
-      applySchema.safeParse({ resume_id: "", cover_letter: "a".repeat(4000) }).success,
-    ).toBe(true);
-    expect(
-      applySchema.safeParse({ resume_id: "", cover_letter: "a".repeat(4001) }).success,
-    ).toBe(false);
+    expect(applySchema.safeParse({ resume_id: "", cover_letter: "a".repeat(4000) }).success).toBe(
+      true,
+    );
+    expect(applySchema.safeParse({ resume_id: "", cover_letter: "a".repeat(4001) }).success).toBe(
+      false,
+    );
   });
 
   it("validates interview difficulty values", () => {

@@ -1,0 +1,7 @@
+﻿BRIDGE_TEST_ACK: CS-BRIDGE-TEST-20261215-211231
+
+I received the CareerSphere bridge-test message in this conversation. The exact test token matches.
+
+Decision: INVESTIGATE
+
+Conditions: bridge test only; no implementation authorized.

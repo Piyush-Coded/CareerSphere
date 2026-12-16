@@ -28,10 +28,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { normalizeError } from "@/lib/api/errors";
 import { formatDate, formatStatus } from "@/lib/utils";
 import { interviewsApi, jobsApi, studentKeys } from "../api";
-import {
-  interviewStartSchema,
-  type InterviewStartValues,
-} from "../schemas";
+import { interviewStartSchema, type InterviewStartValues } from "../schemas";
 
 const PAGE_SIZE = 10;
 
@@ -101,8 +98,8 @@ function StartInterviewDialog({
         <DialogHeader>
           <DialogTitle>Start a practice interview</DialogTitle>
           <DialogDescription>
-            Questions are generated for the role and difficulty you choose, then scored against
-            your answers.
+            Questions are generated for the role and difficulty you choose, then scored against your
+            answers.
           </DialogDescription>
         </DialogHeader>
         <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>

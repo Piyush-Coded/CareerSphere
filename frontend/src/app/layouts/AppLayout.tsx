@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from "react-router-dom";
+﻿import { Link, NavLink, Outlet } from "react-router-dom";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Bell, LogOut, Menu, X } from "lucide-react";
@@ -40,7 +40,7 @@ export function PublicLayout() {
     : "/login";
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen min-w-0 flex-col overflow-x-hidden">
       <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur">
         <div className="container flex h-16 items-center justify-between gap-4">
           <Brand />
@@ -202,8 +202,8 @@ export function PublicLayout() {
         </div>
         <div className="border-t border-border">
           <div className="container flex flex-col gap-2 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-            <p>© {new Date().getFullYear()} CareerSphere. All rights reserved.</p>
-            <p>Students · Recruiters · Administrators</p>
+            <p>Â© {new Date().getFullYear()} CareerSphere. All rights reserved.</p>
+            <p>Students Â· Recruiters Â· Administrators</p>
           </div>
         </div>
       </footer>
@@ -305,7 +305,7 @@ export function AppLayout() {
         />
       ) : null}
 
-      <div className="flex min-h-screen flex-col">
+      <div className="flex min-h-screen min-w-0 flex-col overflow-x-hidden">
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-card/95 px-4 backdrop-blur sm:px-6">
           <button
             type="button"
@@ -343,8 +343,8 @@ export function AppLayout() {
           </span>
         </header>
 
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <div className="mx-auto w-full max-w-7xl">
+        <main className="min-w-0 flex-1 overflow-x-hidden px-4 py-6 sm:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-7xl min-w-0">
             <Outlet />
           </div>
         </main>

@@ -1,0 +1,102 @@
+CAREERSPHERE — READ-ONLY STATUS REPORT (ChatGPT PLAN, Step 0)
+
+Scope: read-only only. No reset, clean, stash, checkout, commit, push, remote configuration, cloud resource, deployment, or file modification was performed during this check.
+
+Git state
+- Branch: main
+- HEAD: e148c814d7c1d51af212005d1c740bab14a37940 (short: e148c81)
+- Remotes: none configured (`git remote -v` returned no output)
+- Working tree: DIRTY — 55 modified files, 23 untracked paths, 78 total status entries
+
+Preservation statement
+All pre-existing modified and untracked work is preserved exactly as found. No file was added, removed, reset, cleaned, stashed or overwritten during this status check.
+
+Modified files (55)
+ M DEVELOPMENT_PLAN.md
+ M REVIEW_LOG.md
+ M backend/alembic/env.py
+ M backend/app/api/routes/resumes.py
+ M backend/app/core/config.py
+ M backend/requirements.txt
+ M docs/openapi.json
+ M frontend/.gitignore
+ M frontend/eslint.config.js
+ M frontend/src/app/layouts/AppLayout.tsx
+ M frontend/src/app/navigation.ts
+ M frontend/src/app/router.tsx
+ M frontend/src/components/data/PageHeader.tsx
+ M frontend/src/components/data/StatusBadge.tsx
+ M frontend/src/components/ui/button.tsx
+ M frontend/src/components/ui/dialog.tsx
+ M frontend/src/components/ui/textarea.tsx
+ M frontend/src/features/admin/pages/AnalyticsPage.tsx
+ M frontend/src/features/admin/pages/ApplicationDetailPage.tsx
+ M frontend/src/features/admin/pages/ApplicationsPage.tsx
+ M frontend/src/features/admin/pages/CompaniesPage.tsx
+ M frontend/src/features/admin/pages/JobDetailPage.tsx
+ M frontend/src/features/admin/pages/JobsPage.tsx
+ M frontend/src/features/admin/pages/OverviewPage.tsx
+ M frontend/src/features/admin/pages/UserDetailPage.tsx
+ M frontend/src/features/admin/pages/UsersPage.tsx
+ M frontend/src/features/admin/utils.ts
+ M frontend/src/features/recruiter/api.ts
+ M frontend/src/features/recruiter/components/ScheduleInterviewDialog.tsx
+ M frontend/src/features/recruiter/components/StatusUpdateDialog.tsx
+ M frontend/src/features/recruiter/pages/ApplicantDetailPage.tsx
+ M frontend/src/features/recruiter/pages/ApplicantsPage.tsx
+ M frontend/src/features/recruiter/pages/DashboardPage.tsx
+ M frontend/src/features/recruiter/pages/InterviewsPage.tsx
+ M frontend/src/features/recruiter/pages/JobFormPage.tsx
+ M frontend/src/features/recruiter/pages/JobsPage.tsx
+ M frontend/src/features/recruiter/pages/NotificationsPage.tsx
+ M frontend/src/features/recruiter/pages/ProfilePage.tsx
+ M frontend/src/features/recruiter/schemas.ts
+ M frontend/src/features/student/api.ts
+ M frontend/src/features/student/components/JobCard.tsx
+ M frontend/src/features/student/pages/ApplicationDetailPage.tsx
+ M frontend/src/features/student/pages/ApplicationsPage.tsx
+ M frontend/src/features/student/pages/DashboardPage.tsx
+ M frontend/src/features/student/pages/InterviewDetailPage.tsx
+ M frontend/src/features/student/pages/InterviewsPage.tsx
+ M frontend/src/features/student/pages/JobDetailPage.tsx
+ M frontend/src/features/student/pages/JobsPage.tsx
+ M frontend/src/features/student/pages/NotificationsPage.tsx
+ M frontend/src/features/student/pages/ProfilePage.tsx
+ M frontend/src/features/student/pages/ResumesPage.tsx
+ M frontend/src/features/student/schemas.test.ts
+ M frontend/src/features/student/schemas.ts
+ M frontend/src/lib/api/types.ts
+ M frontend/vite.config.ts
+
+Untracked paths (23)
+?? .tmp_phase7.b64
+?? README.md
+?? backend/.dockerignore
+?? backend/Dockerfile
+?? backend/app/services/storage.py
+?? backend/tests/test_resume_storage.py
+?? docker-compose.prod.yml
+?? docker-compose.yml
+?? docs/AI_HANDOFF.md
+?? docs/CHATGPT_BRIDGE.md
+?? docs/DEPLOYMENT.md
+?? docs/PROJECT_PROGRESS.md
+?? docs/REVIEW_LOG.md
+?? docs/TESTING.md
+?? docs/review-packets/
+?? frontend/.dockerignore
+?? frontend/Dockerfile
+?? frontend/e2e/
+?? frontend/nginx.conf
+?? frontend/playwright.config.ts
+?? frontend/src/features/student/pages/RecommendationsPage.tsx
+?? frontend/src/features/student/pages/SkillGapPage.tsx
+?? scripts/
+
+Cloud / deployment check
+- No Git remote is configured.
+- No cloud resource creation, R2 bucket, payment method, DB creation/migration, deployment, Docker build/container run, A1 frontend/vercel.json change, or auth/security-model change was performed by OpenCode.
+- No database was created, migrated, truncated or otherwise modified.
+
+Conclusion
+The project is still on `main` at `e148c81` with all uncommitted work intact. No gate has been crossed. The only authorized next work is planning, research and documentation until the owner grants explicit PostgreSQL testing authorization.

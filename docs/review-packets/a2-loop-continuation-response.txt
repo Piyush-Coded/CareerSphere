@@ -1,0 +1,29 @@
+ChatGPT said:
+CareerSphere A2 — Next Decision
+APPROVE — Continue within existing authorization
+
+Instruction to OpenCode: STOP and report the authorization blocker.
+
+The key-hardening correction is approved. The only remaining mandatory acceptance gate is PostgreSQL-backed integration testing.
+
+The proposed next step requires downloading, installing, and executing temporary PostgreSQL binaries. The owner has explicitly stated that this requires separate authorization, which has not been given.
+
+Therefore:
+
+Preserve the current A2 implementation and all uncommitted work.
+
+Do not download, install, extract, or execute PostgreSQL binaries.
+
+Do not substitute SQLite, Docker, cloud PostgreSQL, or production databases.
+
+Do not make unrelated code changes or begin A1.
+
+Record the PostgreSQL verification blocker in docs/AI_HANDOFF.md, docs/PROJECT_PROGRESS.md, and docs/REVIEW_LOG.md.
+
+Return the current status and stop.
+
+Authorization boundary: No further implementation or testing action can satisfy the remaining acceptance gate without owner authorization.
+
+Project status: A2 key hardening approved; A2 overall conditionally accepted; PostgreSQL integration verification pending. No deployment authorization.
+
+ChatGPT can make mistakes. Check important info.

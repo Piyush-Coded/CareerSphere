@@ -20,12 +20,7 @@ import type { Job, JobCreate, JobUpdate } from "@/lib/api/types";
 import { useAuth } from "@/features/auth/auth-context";
 import { companiesApi, jobsApi, recruiterKeys } from "../api";
 import { jobSchema, type JobValues } from "../schemas";
-import {
-  dateInputToExpiryIso,
-  parseSkillsInput,
-  skillsInput,
-  toDateInput,
-} from "../utils";
+import { dateInputToExpiryIso, parseSkillsInput, skillsInput, toDateInput } from "../utils";
 
 function jobValues(job?: Job | null): JobValues {
   return {
@@ -164,7 +159,10 @@ function JobForm({ job }: { job?: Job }) {
             {(job.application_count ?? 0) === 1 ? "" : "s"} · {job.view_count} view
             {job.view_count === 1 ? "" : "s"}
           </span>
-          <Link to={`/recruiter/applicants?job_id=${job.id}`} className="font-medium text-primary hover:underline">
+          <Link
+            to={`/recruiter/applicants?job_id=${job.id}`}
+            className="font-medium text-primary hover:underline"
+          >
             Review applicants
           </Link>
         </div>
@@ -198,7 +196,9 @@ function JobForm({ job }: { job?: Job }) {
                 {...register("company_id")}
                 disabled={Boolean(job) || companies.isLoading}
               >
-                <option value="">{companies.isLoading ? "Loading companies…" : "Choose a company"}</option>
+                <option value="">
+                  {companies.isLoading ? "Loading companies…" : "Choose a company"}
+                </option>
                 {companyList.map((company) => (
                   <option key={company.id} value={company.id}>
                     {company.name}
@@ -218,7 +218,9 @@ function JobForm({ job }: { job?: Job }) {
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="job-title">Job title</Label>
               <Input id="job-title" {...register("title")} placeholder="Senior Frontend Engineer" />
-              {errors.title ? <p className="text-xs text-destructive">{errors.title.message}</p> : null}
+              {errors.title ? (
+                <p className="text-xs text-destructive">{errors.title.message}</p>
+              ) : null}
             </div>
 
             <div className="space-y-2 sm:col-span-2">
@@ -303,14 +305,26 @@ function JobForm({ job }: { job?: Job }) {
 
             <div className="space-y-2">
               <Label htmlFor="job-salary-min">Salary minimum</Label>
-              <Input id="job-salary-min" type="number" min={0} step={1000} {...register("salary_min")} />
+              <Input
+                id="job-salary-min"
+                type="number"
+                min={0}
+                step={1000}
+                {...register("salary_min")}
+              />
               {errors.salary_min ? (
                 <p className="text-xs text-destructive">{errors.salary_min.message}</p>
               ) : null}
             </div>
             <div className="space-y-2">
               <Label htmlFor="job-salary-max">Salary maximum</Label>
-              <Input id="job-salary-max" type="number" min={0} step={1000} {...register("salary_max")} />
+              <Input
+                id="job-salary-max"
+                type="number"
+                min={0}
+                step={1000}
+                {...register("salary_max")}
+              />
               {errors.salary_max ? (
                 <p className="text-xs text-destructive">{errors.salary_max.message}</p>
               ) : null}
@@ -399,9 +413,7 @@ export function RecruiterJobFormPage() {
       <ErrorState
         title="Job unavailable"
         message={
-          jobQuery.error
-            ? normalizeError(jobQuery.error).message
-            : "This job could not be loaded."
+          jobQuery.error ? normalizeError(jobQuery.error).message : "This job could not be loaded."
         }
         onRetry={() => void jobQuery.refetch()}
       />

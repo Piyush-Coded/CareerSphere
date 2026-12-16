@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -200,7 +200,7 @@ export function RecruiterApplicantDetailPage() {
                     <p className="mt-1 text-sm text-muted-foreground">
                       {profile.years_experience} year
                       {profile.years_experience === 1 ? "" : "s"} experience
-                      {profile.education_level ? ` · ${profile.education_level}` : ""}
+                      {profile.education_level ? ` Â· ${profile.education_level}` : ""}
                     </p>
                   </div>
                   {profile.bio ? (
@@ -231,14 +231,16 @@ export function RecruiterApplicantDetailPage() {
                         {profile.experience.map((item) => (
                           <li key={item.id} className="text-sm">
                             <p className="font-medium">
-                              {item.title} · {item.company}
+                              {item.title} Â· {item.company}
                             </p>
                             <p className="text-xs text-muted-foreground">
-                              {formatDate(item.start_date)} –{" "}
+                              {formatDate(item.start_date)} â€“{" "}
                               {item.is_current ? "Present" : formatDate(item.end_date)}
                             </p>
                             {item.description ? (
-                              <p className="mt-1 text-sm text-muted-foreground">{item.description}</p>
+                              <p className="mt-1 text-sm text-muted-foreground">
+                                {item.description}
+                              </p>
                             ) : null}
                           </li>
                         ))}
@@ -257,8 +259,8 @@ export function RecruiterApplicantDetailPage() {
                             <p className="font-medium">{item.institution}</p>
                             <p className="text-xs text-muted-foreground">
                               {item.degree}
-                              {item.field_of_study ? ` · ${item.field_of_study}` : ""} ·{" "}
-                              {item.start_year ?? "?"}–{item.end_year ?? "present"}
+                              {item.field_of_study ? ` Â· ${item.field_of_study}` : ""} Â·{" "}
+                              {item.start_year ?? "?"}â€“{item.end_year ?? "present"}
                             </p>
                           </li>
                         ))}
@@ -308,12 +310,12 @@ export function RecruiterApplicantDetailPage() {
                     <div className="min-w-0 pb-1">
                       <p className="text-sm font-medium">
                         {event.from_status
-                          ? `${formatStatus(event.from_status)} → ${formatStatus(event.to_status)}`
+                          ? `${formatStatus(event.from_status)} â†’ ${formatStatus(event.to_status)}`
                           : formatStatus(event.to_status)}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {formatDateTime(event.created_at)}
-                        {event.actor_name ? ` · ${event.actor_name}` : ""}
+                        {event.actor_name ? ` Â· ${event.actor_name}` : ""}
                       </p>
                       {event.note ? (
                         <p className="mt-1 text-sm text-muted-foreground">{event.note}</p>
@@ -332,11 +334,7 @@ export function RecruiterApplicantDetailPage() {
               <CardTitle>Pipeline</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Button
-                className="w-full"
-                disabled={!canMove}
-                onClick={() => setStatusOpen(true)}
-              >
+              <Button className="w-full" disabled={!canMove} onClick={() => setStatusOpen(true)}>
                 Update status
               </Button>
               {!canMove ? (
@@ -380,7 +378,7 @@ export function RecruiterApplicantDetailPage() {
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{resume.filename}</p>
                       <p className="text-xs text-muted-foreground">
-                        {formatBytes(resume.size_bytes)} · {resume.mime_type}
+                        {formatBytes(resume.size_bytes)} Â· {resume.mime_type}
                       </p>
                       <div className="mt-1">
                         <ResumeStatusBadge status={resume.status} />
@@ -421,7 +419,7 @@ export function RecruiterApplicantDetailPage() {
                     <p className="mt-1 text-sm">{formatDateTime(activeInterview.scheduled_at)}</p>
                     <p className="text-xs text-muted-foreground">
                       {activeInterview.duration_minutes} minutes
-                      {activeInterview.location ? ` · ${activeInterview.location}` : ""}
+                      {activeInterview.location ? ` Â· ${activeInterview.location}` : ""}
                     </p>
                     {activeInterview.notes ? (
                       <p className="mt-2 text-xs text-muted-foreground">{activeInterview.notes}</p>
@@ -472,7 +470,11 @@ export function RecruiterApplicantDetailPage() {
                     </div>
                     <ConfirmDialog
                       trigger={
-                        <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-destructive hover:text-destructive"
+                        >
                           Cancel interview
                         </Button>
                       }
@@ -514,7 +516,10 @@ export function RecruiterApplicantDetailPage() {
                   {schedules
                     .filter((item) => item.id !== activeInterview?.id)
                     .map((item) => (
-                      <div key={item.id} className="flex items-center justify-between gap-2 text-xs">
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-2 text-xs"
+                      >
                         <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                           <Clock className="h-3.5 w-3.5" aria-hidden />
                           {formatDateTime(item.scheduled_at)}

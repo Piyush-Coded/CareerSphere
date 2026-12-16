@@ -144,7 +144,10 @@ export function AdminJobDetailPage() {
                   </h3>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {job.job_skills.map((item) => (
-                      <Badge key={item.skill.id} variant={item.is_required ? "default" : "secondary"}>
+                      <Badge
+                        key={item.skill.id}
+                        variant={item.is_required ? "default" : "secondary"}
+                      >
                         {item.skill.name}
                       </Badge>
                     ))}
@@ -211,7 +214,10 @@ export function AdminJobDetailPage() {
               {job.status === "published" ? (
                 <ConfirmDialog
                   trigger={
-                    <Button variant="outline" className="w-full text-destructive hover:text-destructive">
+                    <Button
+                      variant="outline"
+                      className="w-full text-destructive hover:text-destructive"
+                    >
                       <Lock className="h-4 w-4" aria-hidden /> Close job
                     </Button>
                   }

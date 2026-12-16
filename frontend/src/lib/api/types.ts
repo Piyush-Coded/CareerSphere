@@ -613,4 +613,3 @@ export interface ScheduledInterviewUpdate {
   notes?: string | null;
   status?: ScheduledInterviewStatus;
 }
-

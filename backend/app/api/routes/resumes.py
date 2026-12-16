@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import logging
 import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, File, Form, Query, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
@@ -30,10 +31,25 @@ from app.services.resume_parser import (
     extract_text,
     parse_resume_text,
 )
+from app.services.storage import (
+    EmptyUploadError,
+    ObjectNotFoundError,
+    StagedUpload,
+    StorageConsistencyError,
+    StorageError,
+    UploadTooLargeError,
+    build_storage_backend,
+)
 
 router = APIRouter(prefix="/resumes", tags=["Resumes"])
 
+logger = logging.getLogger("careersphere.resumes")
 MAX_PER_STUDENT = 10
+
+
+def get_storage_backend():
+    """Build the configured storage backend for a request."""
+    return build_storage_backend(settings)
 
 
 def _owned_resume(db: Session, resume_id: uuid.UUID, user: User) -> Resume:
@@ -59,14 +75,6 @@ def _can_access(db: Session, resume: Resume, user: User) -> bool:
             is not None
         )
     return False
-
-
-def _resolved_path(resume: Resume) -> Path:
-    base = settings.upload_path.resolve()
-    path = (base / resume.file_path).resolve()
-    if base not in path.parents and path != base:
-        raise NotFoundError("Resume file not found")
-    return path
 
 
 def _parse_and_store(resume: Resume, path: Path) -> None:
@@ -95,66 +103,99 @@ def upload_resume(
     if existing_count >= MAX_PER_STUDENT:
         raise ConflictError(f"You can store up to {MAX_PER_STUDENT} resumes")
 
-    target_dir = settings.upload_path / "resumes"
-    target_dir.mkdir(parents=True, exist_ok=True)
     stored_name = f"{uuid.uuid4().hex}{extension}"
-    target = target_dir / stored_name
+    key = f"resumes/{stored_name}"
+    content_type = EXTENSION_MIME[extension]
     max_bytes = settings.max_upload_mb * 1024 * 1024
-    size = 0
+    storage = get_storage_backend()
+    staged: StagedUpload | None = None
+    commit_attempted = False
+    cleanup_failed = False
+
+    def remove_object_best_effort() -> None:
+        nonlocal cleanup_failed
+        try:
+            storage.delete(key)
+        except ObjectNotFoundError:
+            pass
+        except StorageError:
+            cleanup_failed = True
+            logger.exception("Failed to roll back a resume object")
+
+    def raise_after_cleanup(exc: Exception) -> None:
+        if cleanup_failed:
+            raise StorageConsistencyError(
+                "Object rollback failed; manual reconciliation is required"
+            ) from exc
+        raise exc
 
     try:
-        with target.open("wb") as output:
-            while True:
-                chunk = file.file.read(1024 * 1024)
-                if not chunk:
-                    break
-                size += len(chunk)
-                if size > max_bytes:
-                    raise ValidationError(f"File exceeds the {settings.max_upload_mb} MB limit")
-                output.write(chunk)
-        if size == 0:
-            raise ValidationError("The uploaded file is empty")
+        staged = storage.stage_upload(file.file, key, max_bytes, content_type)
+        size = staged.size
 
-        with target.open("rb") as handle:
+        with staged.path.open("rb") as handle:
             head = handle.read(8)
         if extension == ".pdf" and not head.startswith(b"%PDF"):
             raise ValidationError("The file does not look like a valid PDF")
         if extension == ".docx" and not head.startswith(b"PK"):
             raise ValidationError("The file does not look like a valid DOCX")
 
-        parsed_text = extract_text(target)
+        parsed_text = extract_text(staged.path)
         parsed = parse_resume_text(parsed_text)
-    except Exception as exc:
-        target.unlink(missing_ok=True)
-        if isinstance(exc, ValidationError):
-            raise
-        if isinstance(exc, ResumeParseError):
-            raise ValidationError(str(exc)) from exc
-        raise
 
-    resume = Resume(
-        student_id=user.id,
-        filename=original_name,
-        stored_filename=stored_name,
-        file_path=f"resumes/{stored_name}",
-        mime_type=EXTENSION_MIME[extension],
-        size_bytes=size,
-        raw_text=parsed_text,
-        parsed_data=parsed,
-        status=ResumeStatus.PARSED,
-        is_primary=existing_count == 0,
-    )
-    db.add(resume)
-    try:
-        db.flush()
-        if sync_skills:
-            profile = get_or_create_profile(db, user)
-            sync_resume_skills(db, profile, parsed.get("skills", []))
-        db.commit()
-    except Exception:
+        storage.commit(staged, key)
+        commit_attempted = True
+
+        resume = Resume(
+            student_id=user.id,
+            filename=original_name,
+            stored_filename=stored_name,
+            file_path=key,
+            mime_type=content_type,
+            size_bytes=size,
+            raw_text=parsed_text,
+            parsed_data=parsed,
+            status=ResumeStatus.PARSED,
+            is_primary=existing_count == 0,
+        )
+        db.add(resume)
+        try:
+            db.flush()
+            if sync_skills:
+                profile = get_or_create_profile(db, user)
+                sync_resume_skills(db, profile, parsed.get("skills", []))
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+    except (UploadTooLargeError, EmptyUploadError) as exc:
         db.rollback()
-        target.unlink(missing_ok=True)
+        raise ValidationError(str(exc)) from exc
+    except StorageError as exc:
+        db.rollback()
+        if commit_attempted:
+            remove_object_best_effort()
+            raise_after_cleanup(exc)
+        raise exc
+    except ResumeParseError as exc:
+        db.rollback()
+        if commit_attempted:
+            remove_object_best_effort()
+            if cleanup_failed:
+                raise StorageConsistencyError(
+                    "Object rollback failed; manual reconciliation is required"
+                ) from exc
+        raise ValidationError(str(exc)) from exc
+    except Exception as exc:
+        db.rollback()
+        if commit_attempted:
+            remove_object_best_effort()
+            raise_after_cleanup(exc)
         raise
+    finally:
+        if staged is not None:
+            staged.cleanup()
+
     db.refresh(resume)
     return ResumeDetail.model_validate(resume)
 
@@ -178,26 +219,34 @@ def get_resume(resume_id: uuid.UUID, user: CurrentUser, db: DBSession) -> Resume
 
 
 @router.get("/{resume_id}/download")
-def download_resume(resume_id: uuid.UUID, user: CurrentUser, db: DBSession) -> FileResponse:
+def download_resume(resume_id: uuid.UUID, user: CurrentUser, db: DBSession) -> StreamingResponse:
     resume = db.get(Resume, resume_id)
     if resume is None:
         raise NotFoundError("Resume not found")
     if not _can_access(db, resume, user):
         raise PermissionDeniedError("You cannot access this resume")
-    path = _resolved_path(resume)
-    if not path.exists():
+
+    storage = get_storage_backend()
+    if not storage.exists(resume.file_path):
         raise NotFoundError("Resume file is missing")
-    return FileResponse(path, media_type=resume.mime_type, filename=resume.filename)
+    safe_filename = resume.filename.replace("\\", "\\\\").replace('"', '\\"')
+    headers = {"Content-Disposition": f'attachment; filename="{safe_filename}"'}
+    return StreamingResponse(
+        storage.iter_download(resume.file_path),
+        media_type=resume.mime_type,
+        headers=headers,
+    )
 
 
 @router.post("/{resume_id}/parse", response_model=ResumeDetail)
 def reparse_resume(resume_id: uuid.UUID, user: StudentUser, db: DBSession) -> ResumeDetail:
     resume = _owned_resume(db, resume_id, user)
-    path = _resolved_path(resume)
-    if not path.exists():
-        raise NotFoundError("Resume file is missing")
+    storage = get_storage_backend()
     try:
-        _parse_and_store(resume, path)
+        with storage.temp_object(resume.file_path, suffix=Path(resume.file_path).suffix) as path:
+            _parse_and_store(resume, path)
+    except ObjectNotFoundError as exc:
+        raise NotFoundError("Resume file is missing") from exc
     except ResumeParseError as exc:
         resume.status = ResumeStatus.FAILED
         db.commit()
@@ -235,17 +284,40 @@ def set_primary_resume(resume_id: uuid.UUID, user: StudentUser, db: DBSession) -
 def delete_resume(resume_id: uuid.UUID, user: StudentUser, db: DBSession) -> MessageResponse:
     resume = _owned_resume(db, resume_id, user)
     was_primary = resume.is_primary
-    path = _resolved_path(resume)
-    db.delete(resume)
-    db.flush()
-    if was_primary:
-        replacement = db.scalar(
-            select(Resume).where(Resume.student_id == user.id).order_by(Resume.created_at.desc()).limit(1)
-        )
-        if replacement:
-            replacement.is_primary = True
-    db.commit()
-    path.unlink(missing_ok=True)
+    key = resume.file_path
+    mime_type = resume.mime_type
+    storage = get_storage_backend()
+
+    with storage.temp_object(key, suffix=Path(key).suffix) as backup:
+        try:
+            storage.delete(key)
+        except ObjectNotFoundError as exc:
+            raise NotFoundError("Resume file is missing") from exc
+
+        try:
+            db.delete(resume)
+            db.flush()
+            if was_primary:
+                replacement = db.scalar(
+                    select(Resume)
+                    .where(Resume.student_id == user.id)
+                    .order_by(Resume.created_at.desc())
+                    .limit(1)
+                )
+                if replacement:
+                    replacement.is_primary = True
+            db.commit()
+        except Exception as exc:
+            db.rollback()
+            try:
+                storage.restore(key, backup, mime_type)
+            except StorageError as restore_exc:
+                logger.exception("Failed to restore a resume object after a database failure")
+                raise StorageConsistencyError(
+                    "Object restore failed; manual reconciliation is required"
+                ) from restore_exc
+            raise exc
+
     return MessageResponse(message="Resume deleted")
 
 

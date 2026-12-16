@@ -5,16 +5,6 @@ import { RequireAuth, RequireRole } from "@/app/guards";
 import { useAuth, roleHome } from "@/features/auth/auth-context";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
 import { RegisterPage } from "@/features/auth/pages/RegisterPage";
-import { ApplicationDetailPage } from "@/features/student/pages/ApplicationDetailPage";
-import { ApplicationsPage } from "@/features/student/pages/ApplicationsPage";
-import { DashboardPage } from "@/features/student/pages/DashboardPage";
-import { InterviewDetailPage } from "@/features/student/pages/InterviewDetailPage";
-import { InterviewsPage } from "@/features/student/pages/InterviewsPage";
-import { JobDetailPage } from "@/features/student/pages/JobDetailPage";
-import { JobsPage } from "@/features/student/pages/JobsPage";
-import { NotificationsPage } from "@/features/student/pages/NotificationsPage";
-import { ProfilePage } from "@/features/student/pages/ProfilePage";
-import { ResumesPage } from "@/features/student/pages/ResumesPage";
 import { LoadingScreen } from "@/components/feedback/LoadingScreen";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { UnauthorizedPage } from "@/pages/UnauthorizedPage";
@@ -24,6 +14,67 @@ import { ForRecruitersPage } from "@/pages/public/ForRecruitersPage";
 import { ForStudentsPage } from "@/pages/public/ForStudentsPage";
 import { HomePage } from "@/pages/public/HomePage";
 import { HowItWorksPage } from "@/pages/public/HowItWorksPage";
+
+const StudentDashboardPage = lazy(() =>
+  import("@/features/student/pages/DashboardPage").then((module) => ({
+    default: module.DashboardPage,
+  })),
+);
+const StudentProfilePage = lazy(() =>
+  import("@/features/student/pages/ProfilePage").then((module) => ({
+    default: module.ProfilePage,
+  })),
+);
+const StudentResumesPage = lazy(() =>
+  import("@/features/student/pages/ResumesPage").then((module) => ({
+    default: module.ResumesPage,
+  })),
+);
+const StudentJobsPage = lazy(() =>
+  import("@/features/student/pages/JobsPage").then((module) => ({
+    default: module.JobsPage,
+  })),
+);
+const StudentJobDetailPage = lazy(() =>
+  import("@/features/student/pages/JobDetailPage").then((module) => ({
+    default: module.JobDetailPage,
+  })),
+);
+const StudentApplicationsPage = lazy(() =>
+  import("@/features/student/pages/ApplicationsPage").then((module) => ({
+    default: module.ApplicationsPage,
+  })),
+);
+const StudentApplicationDetailPage = lazy(() =>
+  import("@/features/student/pages/ApplicationDetailPage").then((module) => ({
+    default: module.ApplicationDetailPage,
+  })),
+);
+const StudentInterviewsPage = lazy(() =>
+  import("@/features/student/pages/InterviewsPage").then((module) => ({
+    default: module.InterviewsPage,
+  })),
+);
+const StudentInterviewDetailPage = lazy(() =>
+  import("@/features/student/pages/InterviewDetailPage").then((module) => ({
+    default: module.InterviewDetailPage,
+  })),
+);
+const StudentNotificationsPage = lazy(() =>
+  import("@/features/student/pages/NotificationsPage").then((module) => ({
+    default: module.NotificationsPage,
+  })),
+);
+const StudentRecommendationsPage = lazy(() =>
+  import("@/features/student/pages/RecommendationsPage").then((module) => ({
+    default: module.RecommendationsPage,
+  })),
+);
+const StudentSkillGapPage = lazy(() =>
+  import("@/features/student/pages/SkillGapPage").then((module) => ({
+    default: module.SkillGapPage,
+  })),
+);
 
 const RecruiterDashboardPage = lazy(() =>
   import("@/features/recruiter/pages/DashboardPage").then((module) => ({
@@ -169,16 +220,110 @@ export function AppRoutes() {
       <Route element={<RequireAuth />}>
         <Route element={<RequireRole roles={["student"]} />}>
           <Route path="/student" element={<AppLayout />}>
-            <Route index element={<DashboardPage />} />
-            <Route path="profile" element={<ProfilePage />} />
-            <Route path="resumes" element={<ResumesPage />} />
-            <Route path="jobs" element={<JobsPage />} />
-            <Route path="jobs/:jobId" element={<JobDetailPage />} />
-            <Route path="applications" element={<ApplicationsPage />} />
-            <Route path="applications/:applicationId" element={<ApplicationDetailPage />} />
-            <Route path="interviews" element={<InterviewsPage />} />
-            <Route path="interviews/:sessionId" element={<InterviewDetailPage />} />
-            <Route path="notifications" element={<NotificationsPage />} />
+            <Route
+              index
+              element={
+                <WorkspaceSuspense>
+                  <StudentDashboardPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="recommendations"
+              element={
+                <WorkspaceSuspense>
+                  <StudentRecommendationsPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="skill-gap"
+              element={
+                <WorkspaceSuspense>
+                  <StudentSkillGapPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="skill-gap/:jobId"
+              element={
+                <WorkspaceSuspense>
+                  <StudentSkillGapPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="profile"
+              element={
+                <WorkspaceSuspense>
+                  <StudentProfilePage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="resumes"
+              element={
+                <WorkspaceSuspense>
+                  <StudentResumesPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="jobs"
+              element={
+                <WorkspaceSuspense>
+                  <StudentJobsPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="jobs/:jobId"
+              element={
+                <WorkspaceSuspense>
+                  <StudentJobDetailPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="applications"
+              element={
+                <WorkspaceSuspense>
+                  <StudentApplicationsPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="applications/:applicationId"
+              element={
+                <WorkspaceSuspense>
+                  <StudentApplicationDetailPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="interviews"
+              element={
+                <WorkspaceSuspense>
+                  <StudentInterviewsPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="interviews/:sessionId"
+              element={
+                <WorkspaceSuspense>
+                  <StudentInterviewDetailPage />
+                </WorkspaceSuspense>
+              }
+            />
+            <Route
+              path="notifications"
+              element={
+                <WorkspaceSuspense>
+                  <StudentNotificationsPage />
+                </WorkspaceSuspense>
+              }
+            />
           </Route>
         </Route>
         <Route element={<RequireRole roles={["recruiter"]} />}>

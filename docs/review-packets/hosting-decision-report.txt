@@ -1,0 +1,70 @@
+CAREERSPHERE — HOSTING / STORAGE DECISION REPORT (RESEARCH ONLY)
+
+Status: RESEARCH COMPLETE. NO OWNER DECISION. NO ACCOUNT, RESOURCE, PAYMENT, REPOSITORY, DEPLOYMENT OR CONFIGURATION ACTION TAKEN.
+Purpose: support ChatGPT PLAN Step 2 — settle hosting and storage decisions before infrastructure authorization, A1 or deployment.
+Date: 2026-12-15. Sources are official provider documentation fetched during this pass.
+
+Current proposed architecture
+- Browser / CareerSphere frontend: Vercel (or Cloudflare Pages alternative).
+- Same-origin `/api` proxy: Vercel `vercel.json` rewrite, or a Cloudflare Worker/Pages Function for the Cloudflare alternative.
+- Backend: Render (proposed FastAPI host; Free tier only for staging/preview, not production).
+- Database: Neon PostgreSQL (Free tier for prototype/staging; paid plan for production-grade needs).
+- Resume storage: private Cloudflare R2 bucket via boto3; no public object URLs.
+
+Decision required from owner
+1. Frontend host: Vercel Hobby, Vercel Pro, or Cloudflare Pages/Workers.
+2. Intended use: personal/non-commercial only, or public/commercial? This decides Vercel Hobby eligibility.
+3. Backend host: Render Free for staging only, or a paid/other backend plan for production?
+4. Database: Neon Free accepted for staging, or choose another PostgreSQL provider / paid plan?
+5. Object storage: accept Cloudflare R2 subscription checkout, billing exposure and overage risk?
+6. Monthly ceiling: maximum acceptable recurring cost and who receives billing alerts.
+
+Research findings by provider
+
+1. Vercel (frontend + same-origin rewrite)
+- Official rewrites docs confirm `vercel.json` supports rewrites to external origins, including `/api/:path*` -> `https://api.example.com/:path*`, without changing the browser URL: https://vercel.com/docs/rewrites
+- Vercel Hobby is free, with monthly included usage such as 100 GB fast data transfer, 1,000,000 CDN requests, 4 CPU-hours active compute and 1,000,000 function invocations: https://vercel.com/docs/plans/hobby
+- Vercel's Hobby/fair-use material states Hobby is for personal, non-commercial use; public/commercial CareerSphere use creates a Terms/eligibility risk that only the owner can resolve: https://vercel.com/docs/plans/hobby and https://vercel.com/docs/limits/fair-use-guidelines
+- Vercel Functions accept request bodies up to 4.5 MB by default; 20 MiB is Public Beta with Pro/Enterprise performance memory and opt-in: https://vercel.com/docs/functions/limitations
+- Important nuance: A1 uses a routing rewrite to an external origin, not a Vercel Function handler. The official docs consulted here do not state a request-body limit for external-origin rewrites. The app's 5 MB upload limit must therefore be verified in staging through the rewrite; do not assume either success or failure.
+- Response/cookie nuance: Set-Cookie, SameSite, secure attributes, multipart streaming and 413 behavior through external rewrites must be verified end-to-end in staging. This is the SameSite=Lax split-origin issue previously identified by ChatGPT.
+
+2. Cloudflare Pages / Workers alternative (frontend + same-origin proxy)
+- Cloudflare Pages `_redirects` supports proxying only relative URLs on the same site; it explicitly cannot proxy external domains: https://developers.cloudflare.com/pages/configuration/redirects/
+- Therefore the Cloudflare frontend path needs a Pages Function/Worker to proxy `/api/*` to the backend. It is technically different from the Vercel `vercel.json` rewrite and needs its own implementation and staging test.
+- Workers Free limits include 100,000 requests/day, 10 ms CPU time per HTTP request, 128 MB memory, 50 subrequests/request and 6 simultaneous outgoing connections waiting for headers: https://developers.cloudflare.com/workers/platform/limits/
+- Workers request body limit is 100 MB on Free/Pro domains, above the app's 5 MB upload limit, but streaming should still be used and staging verification is required: https://developers.cloudflare.com/workers/platform/limits/
+- Workers Free has no hard HTTP duration limit while the client remains connected, but runtime updates and client disconnects can interrupt work; streaming and safe retry behavior must be considered.
+
+3. Render (backend)
+- Render Free web services are explicitly intended for testing/hobby/preview, not production: https://render.com/docs/free
+- Free web services spin down after 15 minutes idle and lose local filesystem changes on redeploy, restart or spin-down; no persistent disk on Free: https://render.com/docs/free
+- Render grants 750 Free instance hours per workspace per month; exceeded outbound bandwidth or build minutes can bill if a payment method exists, otherwise services are suspended/builds disabled: https://render.com/docs/free
+- Render may suspend a Free web service for uncommonly high outbound/public-internet traffic, including transfers to/from external object storage: https://render.com/docs/free
+- Render Free Postgres expires 30 days after creation, has 1 GB storage, no backups, no managed pooling and may be restarted/maintenance-interrupted. This is why Neon is proposed separately for database persists, but Neon Free has its own limits.
+- With R2 used for resume storage, Render's ephemeral filesystem is acceptable for temporary upload staging only; it is still not a production-grade backend plan.
+
+4. Neon (PostgreSQL)
+- Neon Free is $0/month for prototypes/side projects/small teams: 100 projects, 10 branches/project, 100 CU-hours/project/month, autoscaling up to 2 CU, 1 GB Postgres storage/project (20 GB account total), 5 GB public network transfer/project/month: https://neon.com/docs/introduction/plans
+- Free computes scale to zero after 5 minutes and cannot disable; exceeding CU-hours or 5 GB egress suspends the project until reset/upgrade; exceeding storage causes writes to fail: https://neon.com/docs/introduction/plans
+- Free has 1 day monitoring history, 6-hour instant restore up to 1 GB, 1 manual snapshot, community support and no SLA: https://neon.com/docs/introduction/plans
+- Neon Free is suitable for staging/prototype validation, not a production guarantee. Connection settings, SSL and pooling must be configured only after a real project URL exists and infrastructure is authorized.
+
+5. Cloudflare R2 (private resume storage)
+- R2 requires a Cloudflare account with an R2 subscription; the official get-started flow says to complete checkout to add the subscription: https://developers.cloudflare.com/r2/get-started/
+- Free tier: 10 GB-month storage, 1 million Class A operations and 10 million Class B operations per month; egress is free; free tier applies only to Standard storage: https://developers.cloudflare.com/r2/pricing/
+- Standard storage price is changing to $0.0185/GB-month on 2027-01-01; existing pay-as-you-go subscriptions move to that rate on 2027-03-15. Class A is $4.50/million and Class B is $0.36/million. Billing rounds up to the next unit: https://developers.cloudflare.com/r2/pricing/
+- R2 is S3-compatible, which matches the implemented boto3 adapter. Private bucket, no public URL, scoped credentials and no secret logging remain required.
+- Owner must accept checkout/payment-method exposure and overage risk before any bucket or credentials are created.
+
+Cost and risk summary
+- Likely ₹0/month only while every free allowance is respected and no paid upgrade is made.
+- Highest non-code risks: Vercel Hobby commercial-use eligibility, R2 checkout/payment and overage exposure, Neon/Render free-tier suspension, and unverified same-origin proxy behavior for Set-Cookie/multipart/5 MB uploads.
+- Render Free is acceptable for a staging smoke test only, not a production release.
+- Cloudflare Pages `_redirects` is not a valid external API proxy; a Worker/Pages Function would be required.
+
+Recommendation (not an authorization)
+- For the lowest-friction staging path, choose Vercel Hobby (if owner confirms personal/non-commercial use) with a documented external rewrite, Render Free backend for staging only, Neon Free database, and a private R2 bucket. Treat A1 as blocked until the real backend URL exists and A1 is explicitly authorized.
+- If the owner chooses Cloudflare Pages instead, budget for a Worker/Pages Function proxy implementation and staging test; do not rely on `_redirects` proxying to an external backend.
+- For production, do not rely on Render Free, Neon Free limits or Vercel Hobby eligibility without explicit owner decisions and a separate production authorization.
+- No provider account, payment method, bucket, database, remote, deployment or file/config change has been made from this research.

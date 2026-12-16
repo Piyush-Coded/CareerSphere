@@ -1,0 +1,6 @@
+﻿CAREERSPHERE BRIDGE TEST (automated verification). Do not treat as implementation approval.
+
+Token: CS-BRIDGE-TEST-20261215-211231
+Request: Reply with the exact line BRIDGE_TEST_ACK: CS-BRIDGE-TEST-20261215-211231 on its own line, then a short confirmation that you received this bridge-test message, then Decision: INVESTIGATE and Conditions: bridge test only; no implementation authorized.
+
+This is only to verify OpenCode can send and capture a real ChatGPT response in this conversation.

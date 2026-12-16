@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+﻿import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
   Bell,
@@ -85,7 +85,11 @@ export function DashboardPage() {
   });
 
   const primaryError =
-    analytics.error ?? profile.error ?? applications.error ?? interviews.error ?? notifications.error;
+    analytics.error ??
+    profile.error ??
+    applications.error ??
+    interviews.error ??
+    notifications.error;
 
   const loading =
     analytics.isLoading || profile.isLoading || applications.isLoading || interviews.isLoading;
@@ -140,7 +144,7 @@ export function DashboardPage() {
     <div className="space-y-6">
       <PageHeader
         title={`Welcome back, ${user?.full_name.split(" ")[0] ?? "there"}`}
-        description="Your real profile, applications, interviews and notifications — all loaded from your account."
+        description="Your real profile, applications, interviews and notifications â€” all loaded from your account."
         actions={
           <>
             <Button asChild variant="outline">
@@ -203,9 +207,9 @@ export function DashboardPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <Card>
-            <CardHeader className="flex-row items-center justify-between">
+            <CardHeader className="flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-between">
               <CardTitle>Applications by stage</CardTitle>
               <Button asChild variant="ghost" size="sm">
                 <Link to="/student/applications">
@@ -243,7 +247,7 @@ export function DashboardPage() {
           </Card>
 
           <Card>
-            <CardHeader className="flex-row items-center justify-between">
+            <CardHeader className="flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-between">
               <CardTitle>Recent applications</CardTitle>
               <Link
                 to="/student/applications"
@@ -256,7 +260,10 @@ export function DashboardPage() {
               {recentApplications.length ? (
                 <ul className="divide-y divide-border">
                   {recentApplications.map((application) => (
-                    <li key={application.id} className="flex items-center justify-between gap-3 py-3">
+                    <li
+                      key={application.id}
+                      className="flex items-center justify-between gap-3 py-3"
+                    >
                       <div className="min-w-0">
                         <Link
                           to={`/student/applications/${application.id}`}
@@ -264,8 +271,9 @@ export function DashboardPage() {
                         >
                           {application.job.title}
                         </Link>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {application.job.company_name} · updated {formatDate(application.updated_at)}
+                        <p className="break-words text-xs text-muted-foreground">
+                          {application.job.company_name} Â· updated{" "}
+                          {formatDate(application.updated_at)}
                         </p>
                       </div>
                       <ApplicationStatusBadge status={application.status} />
@@ -281,9 +289,9 @@ export function DashboardPage() {
           </Card>
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <Card>
-            <CardHeader className="flex-row items-center justify-between">
+            <CardHeader className="flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-between">
               <CardTitle>Profile snapshot</CardTitle>
               <Badge variant={completeness === 100 ? "success" : "warning"}>{completeness}%</Badge>
             </CardHeader>
@@ -320,7 +328,7 @@ export function DashboardPage() {
           </Card>
 
           <Card>
-            <CardHeader className="flex-row items-center justify-between">
+            <CardHeader className="flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-between">
               <CardTitle>Active interviews</CardTitle>
               <Button asChild variant="ghost" size="sm">
                 <Link to="/student/interviews">All</Link>
@@ -338,7 +346,7 @@ export function DashboardPage() {
                         {session.role_title}
                       </Link>
                       <p className="mt-0.5 text-xs capitalize text-muted-foreground">
-                        {session.difficulty} · started {formatDate(session.created_at)} ·{" "}
+                        {session.difficulty} Â· started {formatDate(session.created_at)} Â·{" "}
                         {session.answers.length}/{session.questions.length} answered
                       </p>
                     </li>
@@ -359,7 +367,7 @@ export function DashboardPage() {
           </Card>
 
           <Card>
-            <CardHeader className="flex-row items-center justify-between">
+            <CardHeader className="flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-between">
               <CardTitle>Recent notifications</CardTitle>
               <Button asChild variant="ghost" size="sm">
                 <Link to="/student/notifications">View all</Link>

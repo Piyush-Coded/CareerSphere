@@ -40,7 +40,10 @@ export function RecruiterJobsPage() {
   const queryClient = useQueryClient();
   const [qInput, setQInput] = useState("");
   const [statusInput, setStatusInput] = useState<StatusFilter>("");
-  const [applied, setApplied] = useState<{ q: string; status: StatusFilter }>({ q: "", status: "" });
+  const [applied, setApplied] = useState<{ q: string; status: StatusFilter }>({
+    q: "",
+    status: "",
+  });
   const [page, setPage] = useState(1);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -112,7 +115,10 @@ export function RecruiterJobsPage() {
 
       <Card>
         <CardContent className="p-4 sm:p-5">
-          <form className="grid gap-3 md:grid-cols-[1fr_200px_auto_auto] md:items-end" onSubmit={applyFilters}>
+          <form
+            className="grid gap-3 md:grid-cols-[1fr_200px_auto_auto] md:items-end"
+            onSubmit={applyFilters}
+          >
             <div className="space-y-2">
               <Label htmlFor="job-search">Search titles</Label>
               <Input
@@ -190,7 +196,9 @@ export function RecruiterJobsPage() {
       ) : (
         <div className="space-y-3">
           {jobs.map((job) => {
-            const expired = job.expires_at ? new Date(job.expires_at).getTime() <= Date.now() : false;
+            const expired = job.expires_at
+              ? new Date(job.expires_at).getTime() <= Date.now()
+              : false;
             return (
               <Card key={job.id}>
                 <CardContent className="p-5">
@@ -226,7 +234,9 @@ export function RecruiterJobsPage() {
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <CalendarClock className="h-3.5 w-3.5" aria-hidden />
-                          {job.expires_at ? `Expires ${formatDate(job.expires_at)}` : "No expiry set"}
+                          {job.expires_at
+                            ? `Expires ${formatDate(job.expires_at)}`
+                            : "No expiry set"}
                         </span>
                       </div>
                       <p className="text-sm font-medium">{salaryLabel(job)}</p>
@@ -236,10 +246,10 @@ export function RecruiterJobsPage() {
                       {job.status === "draft" ? (
                         <Button
                           size="sm"
-                          loading={statusMutation.isPending && statusMutation.variables?.job.id === job.id}
-                          onClick={() =>
-                            statusMutation.mutate({ job, status: "published" })
+                          loading={
+                            statusMutation.isPending && statusMutation.variables?.job.id === job.id
                           }
+                          onClick={() => statusMutation.mutate({ job, status: "published" })}
                         >
                           Publish
                         </Button>
@@ -248,7 +258,9 @@ export function RecruiterJobsPage() {
                         <Button
                           size="sm"
                           variant="outline"
-                          loading={statusMutation.isPending && statusMutation.variables?.job.id === job.id}
+                          loading={
+                            statusMutation.isPending && statusMutation.variables?.job.id === job.id
+                          }
                           onClick={() => statusMutation.mutate({ job, status: "closed" })}
                         >
                           Close
@@ -257,16 +269,16 @@ export function RecruiterJobsPage() {
                       {job.status === "closed" ? (
                         <Button
                           size="sm"
-                          loading={statusMutation.isPending && statusMutation.variables?.job.id === job.id}
+                          loading={
+                            statusMutation.isPending && statusMutation.variables?.job.id === job.id
+                          }
                           onClick={() => statusMutation.mutate({ job, status: "published" })}
                         >
                           Reopen
                         </Button>
                       ) : null}
                       <Button asChild size="sm" variant="outline">
-                        <Link to={`/recruiter/applicants?job_id=${job.id}`}>
-                          Applicants
-                        </Link>
+                        <Link to={`/recruiter/applicants?job_id=${job.id}`}>Applicants</Link>
                       </Button>
                       <Button asChild size="sm" variant="ghost">
                         <Link to={`/recruiter/jobs/${job.id}/edit`}>

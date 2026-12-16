@@ -55,10 +55,12 @@ export const recruiterKeys = {
   jobOptions: ["recruiter", "jobs", "options"] as const,
   job: (jobId: string) => ["recruiter", "jobs", "detail", jobId] as const,
   applicants: (filters: ApplicantFilters) => ["recruiter", "applicants", filters] as const,
-  applicant: (applicationId: string) => ["recruiter", "applicants", "detail", applicationId] as const,
+  applicant: (applicationId: string) =>
+    ["recruiter", "applicants", "detail", applicationId] as const,
   applicantProfile: (studentId: string) => ["recruiter", "student", studentId] as const,
   schedules: (filters: ScheduleFilters) => ["recruiter", "interview-schedules", filters] as const,
-  schedule: (interviewId: string) => ["recruiter", "interview-schedules", "detail", interviewId] as const,
+  schedule: (interviewId: string) =>
+    ["recruiter", "interview-schedules", "detail", interviewId] as const,
   upcoming: ["recruiter", "interview-schedules", "upcoming"] as const,
   notifications: (unreadOnly: boolean, page: number, size: number) =>
     ["recruiter", "notifications", unreadOnly, page, size] as const,
@@ -153,10 +155,7 @@ export const applicantsApi = {
     applicationId: string,
     payload: ApplicationStatusUpdate,
   ): Promise<Application> {
-    const { data } = await api.patch<Application>(
-      `/applications/${applicationId}/status`,
-      payload,
-    );
+    const { data } = await api.patch<Application>(`/applications/${applicationId}/status`, payload);
     return data;
   },
 

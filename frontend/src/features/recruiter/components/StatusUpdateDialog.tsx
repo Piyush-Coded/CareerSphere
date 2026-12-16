@@ -32,21 +32,23 @@ export function StatusUpdateDialog({
   onSaved?: (application: Application) => void;
 }) {
   const queryClient = useQueryClient();
-  const allowed = (
-    {
-      applied: ["screening", "interview", "rejected"],
-      screening: ["interview", "offer", "rejected"],
-      interview: ["offer", "rejected"],
-      offer: ["hired", "rejected"],
-    } as Partial<Record<ApplicationStatus, ApplicationStatus[]>>
-  )[application.status] ?? [];
+  const allowed =
+    (
+      {
+        applied: ["screening", "interview", "rejected"],
+        screening: ["interview", "offer", "rejected"],
+        interview: ["offer", "rejected"],
+        offer: ["hired", "rejected"],
+      } as Partial<Record<ApplicationStatus, ApplicationStatus[]>>
+    )[application.status] ?? [];
   const [status, setStatus] = useState<ApplicationStatus>(allowed[0] ?? "screening");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const mutation = useMutation({
-    mutationFn: () => applicantsApi.updateStatus(application.id, { status, note: note.trim() || undefined }),
+    mutationFn: () =>
+      applicantsApi.updateStatus(application.id, { status, note: note.trim() || undefined }),
     onSuccess: (saved) => {
       void queryClient.invalidateQueries({ queryKey: ["recruiter", "applicants"] });
       void queryClient.invalidateQueries({ queryKey: recruiterKeys.applicant(application.id) });
@@ -135,7 +137,11 @@ export function StatusUpdateDialog({
         )}
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={mutation.isPending}>
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={mutation.isPending}
+          >
             Cancel
           </Button>
           <Button onClick={submit} disabled={mutation.isPending || allowed.length === 0}>

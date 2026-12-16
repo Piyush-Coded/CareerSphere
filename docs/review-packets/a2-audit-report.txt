@@ -1,0 +1,53 @@
+CAREERSPHERE — A2 CODE AUDIT REPORT (INVESTIGATE RESPONSE)
+
+Exact files reviewed
+- backend/app/services/storage.py (new)
+- backend/app/core/config.py
+- backend/app/api/routes/resumes.py
+- backend/requirements.txt
+- backend/tests/test_resume_storage.py (new)
+- Git diff for all five files; `git diff --check` passed for these files and updated docs.
+
+Important code findings
+- Upload streams the request body into a temp file in 1 MiB chunks. The 5 MB cap is enforced before writing each chunk; empty uploads are rejected. The temp file is removed on every failure path by `stage_upload()` and again by the route's `finally`.
+- Parsing uses `extract_text(Path)` on the staged temp file before object commit, so no parser contract change and no full-file memory load.
+- Object commit happens before DB commit. On DB failure after commit, the object is deleted; if that compensating delete fails, `StorageConsistencyError` is raised instead of being silently logged.
+- Download uses `StreamingResponse` over a generator. The generator does not depend on the staged upload temp file. Local storage opens the file during iteration; R2 reads the body inside the generator and closes it in `finally`.
+- Reparse uses `temp_object()`, which creates a local copy, passes its `Path` to `extract_text`, and removes it in `finally`.
+- Delete makes a backup copy before deleting the object. If the DB change fails, the object is restored from that backup. If restore fails, `StorageConsistencyError` is raised.
+- `_owned_resume()` and `_can_access()` are unchanged. Download, reparse and delete still enforce the same ownership/access checks before storage calls.
+- R2 is private: all operations go through the S3-compatible client. No public URL, presigned URL, R2 dev domain or object URL is generated anywhere.
+- R2 settings are validated in `Settings.validate_storage()` and again in `R2StorageBackend.__init__()`. Credentials and endpoints are never logged. Logger calls include only generic failure messages.
+- Sync FastAPI routes run in the worker thread, so boto3 and other blocking storage calls are off the async event loop.
+- Local storage keeps the existing layout: `<upload_dir>/resumes/<uuid><extension>` in `Resume.file_path`. No model or migration change.
+- Tests cover local backend, mocked R2 backend, unauthorized access, missing objects, storage failures, DB-failure restore, restore-failure integrity error, temp cleanup, size limit and upload validation.
+
+Defects / gaps discovered
+- Key-prefix hardening gap: storage does not explicitly require keys to start with `resumes/`. Local storage still rejects traversal outside the upload root, and R2 keys used by the app are server-generated from `resumes/<uuid><extension>`; no API schema exposes `file_path`. This is not a demonstrated user-exploitable authorization defect, but it is a defense-in-depth gap worth fixing in a later authorized pass.
+- Full DB-backed tests remain unexecuted. The local PostgreSQL blocker prevents final transaction/integration acceptance.
+- Minor behavioral difference: `StreamingResponse` does not set `Content-Length`, unlike the previous `FileResponse`. No functional regression was found in the dependency-free checks.
+- Minor race: local download checks existence before returning the stream; if the file is deleted between the check and generator iteration, an error can occur after response start. Low risk, no data corruption.
+
+Test results
+- compileall: `compile_ok`.
+- Ruff changed files: PASS.
+- Ruff full backend: PASS.
+- pytest collection: 13 new tests collected; no import errors.
+- Dependency-free storage unit checks: 7 passed.
+- DB-backed pytest: BLOCKED — no PostgreSQL service/install and no listener on 127.0.0.1:5432; fixture setup failed before tests ran. No database was created, migrated, truncated or modified.
+
+Remaining risks
+- PostgreSQL-backed transaction behavior and object/DB compensation are still unverified end-to-end.
+- R2 client behavior is mocked only; no cloud credentials or resources were used.
+- Same-origin proxy, multipart upload and Set-Cookie behavior remain for remote staging.
+- A1 remains deferred; `frontend/vercel.json` was not created.
+
+Lightweight testing option
+- Provide an approved local PostgreSQL test instance on loopback (installed or portable binary) and set `TEST_DATABASE_URL` to its dedicated test database, then run `pytest tests/test_resume_storage.py tests/test_resumes.py -q`. SQLite is not a drop-in replacement because the suite uses PostgreSQL `TRUNCATE`/UUID behavior. No Docker or cloud DB is proposed.
+
+Audit scope boundary
+- No code fixes were made during the audit. No unrelated files were changed. No GitHub, commit, push, cloud, bucket, payment, Docker or deployment actions. All pre-existing dirty work preserved.
+
+Recommended final decision
+- Keep A2 as INVESTIGATE / not finally accepted until the PostgreSQL-backed suite passes and the key-prefix hardening gap is resolved or explicitly accepted.
+- Do not proceed to A1 or deployment.

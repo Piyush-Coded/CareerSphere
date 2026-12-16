@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ClipboardList, Search, X } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -115,7 +115,10 @@ export function AdminApplicationsPage() {
           {initialJob || initialStudent ? (
             <p className="mt-3 text-xs text-muted-foreground">
               Showing applications filtered from another admin view.{" "}
-              <Link to="/admin/applications" className="font-medium text-foreground hover:underline">
+              <Link
+                to="/admin/applications"
+                className="font-medium text-foreground hover:underline"
+              >
                 Show all applications
               </Link>
             </p>
@@ -157,7 +160,7 @@ export function AdminApplicationsPage() {
           {applications.map((application) => (
             <Card key={application.id}>
               <CardContent className="flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between">
-                <div className="min-w-0 space-y-1">
+                <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
                       to={`/admin/applications/${application.id}`}
@@ -167,20 +170,18 @@ export function AdminApplicationsPage() {
                     </Link>
                     <ApplicationStatusBadge status={application.status} />
                     {application.match_score != null ? (
-                      <Badge variant="outline">
-                        {Math.round(application.match_score)}% match
-                      </Badge>
+                      <Badge variant="outline">{Math.round(application.match_score)}% match</Badge>
                     ) : null}
                   </div>
-                  <p className="text-sm text-muted-foreground">
-                    {application.job.title} · {application.job.company_name}
+                  <p className="break-words text-sm text-muted-foreground">
+                    {application.job.title} Â· {application.job.company_name}
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    {application.student.email} · submitted {formatDate(application.created_at)} ·
+                  <p className="break-words text-xs text-muted-foreground">
+                    {application.student.email} Â· submitted {formatDate(application.created_at)} Â·
                     updated {formatDate(application.updated_at)}
                   </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:w-auto lg:shrink-0">
                   <Button asChild size="sm" variant="outline">
                     <Link to={`/admin/users/${application.student.id}`}>Candidate</Link>
                   </Button>

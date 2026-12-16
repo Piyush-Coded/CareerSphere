@@ -25,10 +25,7 @@ export function JobCard({
     <article className="surface flex flex-col gap-4 p-5 transition-shadow hover:shadow-md">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link
-            to={detailHref}
-            className="text-base font-semibold tracking-tight hover:underline"
-          >
+          <Link to={detailHref} className="text-base font-semibold tracking-tight hover:underline">
             {job.title}
           </Link>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">

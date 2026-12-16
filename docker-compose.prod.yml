@@ -1,0 +1,66 @@
+﻿# Production Docker Compose TEMPLATE (requires operator-supplied secrets/HTTPS settings).
+# NOT validated by runtime in this environment (Docker unavailable).
+# Use behind HTTPS reverse proxy / load balancer. Do not use localhost HTTP defaults.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      ENVIRONMENT: production
+      SECRET_KEY: ${SECRET_KEY:?Set a long random SECRET_KEY (min 32 chars)}
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+      TEST_DATABASE_URL: ""
+      CORS_ORIGINS: ${CORS_ORIGINS:?Set deployed frontend origin(s)}
+      FRONTEND_URL: ${FRONTEND_URL:?Set deployed frontend URL}
+      ENABLE_DOCS: "false"
+      COOKIE_SECURE: "true"
+      ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+      REFRESH_TOKEN_EXPIRE_DAYS: "7"
+      RATE_LIMIT_PER_MINUTE: "60"
+      UPLOAD_DIR: /app/uploads
+      MAX_UPLOAD_MB: "5"
+      AI_PROVIDER: local
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: /api/v1
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  uploads:

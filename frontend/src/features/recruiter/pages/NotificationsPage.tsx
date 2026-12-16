@@ -123,9 +123,7 @@ export function RecruiterNotificationsPage() {
           </label>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Badge variant={unreadCount ? "default" : "outline"}>{unreadCount} unread</Badge>
-            {notificationsQuery.data ? (
-              <span>{notificationsQuery.data.total} total</span>
-            ) : null}
+            {notificationsQuery.data ? <span>{notificationsQuery.data.total} total</span> : null}
           </div>
         </CardContent>
       </Card>

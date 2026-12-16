@@ -1,0 +1,102 @@
+CAREERSPHERE — TEMPORARY POSTGRESQL EXECUTION PLAN (PREPARED ONLY)
+
+Status: PLANNED. NOT AUTHORIZED. NOT EXECUTED.
+Purpose: satisfy the remaining A2 gate — `pytest tests/test_resume_storage.py tests/test_resumes.py -q` against a real, isolated PostgreSQL database.
+
+Authorization status
+- Owner has NOT authorized downloading, verifying, extracting, executing or cleaning up temporary PostgreSQL binaries.
+- Nothing has been downloaded, installed, extracted, executed, created, migrated or deleted for this plan.
+- This document is planning evidence only. Do not run any command below until the owner explicitly grants authorization.
+
+Selected build (reported before starting, as required by ChatGPT plan)
+- Version: PostgreSQL 16.16, EDB Windows x86-64 binaries build 16.16-4.
+- Why this version: project baseline is PostgreSQL 16 (`docker-compose.yml` and `docker-compose.prod.yml` use `postgres:16-alpine`; DEVELOPMENT_PLAN.md records PostgreSQL 16).
+- Source page: https://www.postgresql.org/download/windows/ (official PostgreSQL site directs advanced Windows users to EDB binary archives).
+- EDB binaries page: https://www.enterprisedb.com/download-postgresql-binaries (Version 16.16, Windows x86-64 link).
+- Direct download redirect: https://sbp.enterprisedb.com/getfile.jsp?fileid=1260830
+- Final download URL observed from HEAD: https://get.enterprisedb.com/postgresql/postgresql-16.16-4-windows-x64-binaries.zip
+- Download size observed from HEAD: 378,074,150 bytes (~360.6 MiB). Recheck at execution time.
+- Published checksum URL: https://get.enterprisedb.com/postgresql/postgresql-16.16-4-windows-x64-binaries.zip.sha256
+- Expected SHA-256: 0e826c1a89861d42ebd2cbbb39a98a6ee500e5a4777851b28649351813a9dd96
+- Integrity rule: STOP if the checksum does not match exactly or if version output is not 16.16.
+
+Temporary paths and isolation
+- Root: C:\Users\piyus\AppData\Local\Temp\opencode\cs-pg16-verify
+- Archive: C:\Users\piyus\AppData\Local\Temp\opencode\cs-pg16-verify\postgresql-16.16-4-windows-x64-binaries.zip
+- Extracted binaries: C:\Users\piyus\AppData\Local\Temp\opencode\cs-pg16-verify\pgsql\bin
+- Dedicated data directory: C:\Users\piyus\AppData\Local\Temp\opencode\cs-pg16-verify\data
+- Server log: C:\Users\piyus\AppData\Local\Temp\opencode\cs-pg16-verify\postgres.log
+- Loopback only: 127.0.0.1, port 55432 (chosen to avoid the common 5432 slot).
+- Test role/database: careersphere_test / careersphere_test.
+- Authentication: local `trust` on loopback only; no password is written to project files or logs.
+- Connection string passed only as a process environment variable: `postgresql+psycopg://careersphere_test@127.0.0.1:55432/careersphere_test`
+- No Docker, SQLite, cloud database, production database, migration against an existing database, `.env` edit, application code change, or project-file change is part of this plan.
+
+Pre-flight checks (must pass before download)
+1. Confirm the owner authorization explicitly names temporary portable PostgreSQL testing.
+2. Confirm the dedicated temp root does not already contain work. If it does, STOP and report; do not overwrite.
+3. Confirm nothing is listening on 127.0.0.1:55432. If occupied, STOP and report; do not use another port without instructions.
+4. Confirm Git state remains main @ e148c81 with the pre-existing dirty tree intact. No reset/clean/stash/checkout.
+
+Execution sequence AFTER authorization
+1. Create only the dedicated temp root.
+2. Download the EDB zip to the archive path above.
+3. Fetch the published checksum and compare with the downloaded file using SHA-256. STOP on mismatch.
+4. Extract the archive into the dedicated temp root.
+5. Run `postgres.exe --version` and `pg_ctl.exe --version`; STOP unless both report PostgreSQL 16.16.
+6. Verify the data directory is empty and under the temp root, then initialize it:
+   - `initdb.exe -D $data -U careersphere_test --auth=trust --encoding=UTF8 --locale=C`
+7. Start PostgreSQL bound to loopback only:
+   - `pg_ctl.exe -D $data -o "-h 127.0.0.1 -p 55432" -l $log start`
+8. Create only the dedicated test database:
+   - `createdb.exe -h 127.0.0.1 -p 55432 -U careersphere_test careersphere_test`
+9. Re-check that the target URL is exactly the loopback test URL above. The test fixture calls `drop_all`/`create_all`; never run it against any other database.
+10. From `D:\CareerSphere\backend`, run with only a process-local environment override:
+    - `$env:TEST_DATABASE_URL='postgresql+psycopg://careersphere_test@127.0.0.1:55432/careersphere_test'`
+    - `& 'D:\CareerSphere\backend\.venv\Scripts\python.exe' -m pytest tests/test_resume_storage.py tests/test_resumes.py -q`
+11. Capture exact pass/fail output, warnings, and relevant log excerpts. Do not claim success without actual output.
+12. Stop the server with `pg_ctl.exe -D $data -m fast stop`.
+13. Verify no `postgres.exe` process from this data directory remains.
+14. After evidence is captured, remove the temp archive, extracted binaries, data directory and log. If a failure needs investigation, report first and do not delete evidence without instruction.
+
+Reference PowerShell skeleton (DO NOT RUN before authorization)
+
+```powershell
+$root = 'C:\Users\piyus\AppData\Local\Temp\opencode\cs-pg16-verify'
+$data = Join-Path $root 'data'
+$log  = Join-Path $root 'postgres.log'
+$zip  = Join-Path $root 'postgresql-16.16-4-windows-x64-binaries.zip'
+$expected = '0e826c1a89861d42ebd2cbbb39a98a6ee500e5a4777851b28649351813a9dd96'
+
+# Pre-flight: root absent/empty, port free, authorization granted.
+New-Item -ItemType Directory -Force -Path $root | Out-Null
+Invoke-WebRequest -Uri 'https://sbp.enterprisedb.com/getfile.jsp?fileid=1260830' -OutFile $zip
+$actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
+if ($actual -ne $expected) { throw "checksum mismatch: $actual" }
+
+Expand-Archive -LiteralPath $zip -DestinationPath $root -Force
+$pg  = Join-Path $root 'pgsql'
+$bin = Join-Path $pg 'bin'
+& (Join-Path $bin 'postgres.exe') --version
+& (Join-Path $bin 'pg_ctl.exe') --version
+
+& (Join-Path $bin 'initdb.exe') -D $data -U careersphere_test --auth=trust --encoding=UTF8 --locale=C
+& (Join-Path $bin 'pg_ctl.exe') -D $data -o "-h 127.0.0.1 -p 55432" -l $log start
+& (Join-Path $bin 'createdb.exe') -h 127.0.0.1 -p 55432 -U careersphere_test careersphere_test
+
+$env:TEST_DATABASE_URL = 'postgresql+psycopg://careersphere_test@127.0.0.1:55432/careersphere_test'
+Set-Location 'D:\CareerSphere\backend'
+& 'D:\CareerSphere\backend\.venv\Scripts\python.exe' -m pytest tests/test_resume_storage.py tests/test_resumes.py -q
+
+& (Join-Path $bin 'pg_ctl.exe') -D $data -m fast stop
+```
+
+Acceptance evidence required after execution
+- Exact pytest command and output (passed/failed counts).
+- Confirmation the database URL was the dedicated loopback test database.
+- Confirmation no existing/non-test database was touched.
+- Confirmation the temporary server was stopped and cleanup status.
+- Final source diff review and documentation updates only after tests pass.
+
+Stop conditions
+- Checksum mismatch, unexpected version, occupied port, non-empty temp root, inability to isolate the test DB, owner authorization absent/ambiguous, any auth/security regression, or unresolved data-integrity concern.

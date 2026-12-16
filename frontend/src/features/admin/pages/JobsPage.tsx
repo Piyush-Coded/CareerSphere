@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, BriefcaseBusiness, Search, X } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -162,7 +162,7 @@ export function AdminJobsPage() {
           {jobs.map((job) => (
             <Card key={job.id}>
               <CardContent className="flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between">
-                <div className="min-w-0 space-y-1">
+                <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
                       to={`/admin/jobs/${job.id}`}
@@ -176,18 +176,18 @@ export function AdminJobsPage() {
                       <Badge variant="destructive">Expired</Badge>
                     ) : null}
                   </div>
-                  <p className="text-sm text-muted-foreground">
-                    {job.company.name} · {formatStatus(job.employment_type)} ·{" "}
+                  <p className="break-words text-sm text-muted-foreground">
+                    {job.company.name} Â· {formatStatus(job.employment_type)} Â·{" "}
                     {formatStatus(job.experience_level)}
-                    {job.location ? ` · ${job.location}` : ""}
+                    {job.location ? ` Â· ${job.location}` : ""}
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    Created {formatDate(job.created_at)} · {job.view_count} view
-                    {job.view_count === 1 ? "" : "s"} · {job.application_count ?? 0} application
+                  <p className="break-words text-xs text-muted-foreground">
+                    Created {formatDate(job.created_at)} Â· {job.view_count} view
+                    {job.view_count === 1 ? "" : "s"} Â· {job.application_count ?? 0} application
                     {(job.application_count ?? 0) === 1 ? "" : "s"}
                   </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:w-auto lg:shrink-0">
                   <Button asChild size="sm" variant="outline">
                     <Link to={`/admin/applications?job_id=${job.id}`}>Applications</Link>
                   </Button>

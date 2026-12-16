@@ -1,0 +1,50 @@
+CAREERSPHERE — A2 IMPLEMENTATION REPORT (OWNER-AUTHORIZED)
+
+Owner decision
+The project owner explicitly authorized backend A2 implementation locally and delegated routine technical review handoffs to ChatGPT.
+
+Authorized files touched
+- backend/app/services/storage.py (new)
+- backend/app/core/config.py
+- backend/app/api/routes/resumes.py
+- backend/requirements.txt
+- backend/tests/test_resume_storage.py (new)
+
+Implementation summary
+- Added a synchronous storage abstraction with LocalStorageBackend (default) and R2StorageBackend (private S3-compatible client).
+- Kept STORAGE_BACKEND=local as default; R2 requires bucket, credentials and either account ID or explicit endpoint.
+- Streamed uploads into a temporary file with the existing 5 MB limit enforced before writing each chunk.
+- Used guaranteed temp-file cleanup for uploads and parser/reparse/delete backups.
+- Kept Resume.file_path as resumes/<uuid><extension>; no DB migration or model change.
+- Preserved _owned_resume() and _can_access() unchanged.
+- All storage calls are synchronous inside sync FastAPI routes (threadpool), keeping boto3 off the async event loop.
+- Downloads stream through the backend; no public R2 object URLs are produced.
+- Upload DB failures after object commit trigger object deletion; delete DB failures restore the object from a local backup. A failed compensating action now raises StorageConsistencyError instead of being silently logged.
+- No secrets, credentials or resume contents are logged.
+
+Tests added (mocked R2; no real Cloudflare credentials)
+- Local backend round-trip, delete, missing object, temp cleanup.
+- R2 upload/download/delete, write failure, delete failure, temp cleanup.
+- Route tests for upload/download/delete, unauthorized access, missing objects, DB failure restore, restore-failure integrity error, storage failure, size limit, upload validation.
+
+Verification evidence actually executed
+- compileall: compile_ok.
+- Ruff on changed files: All checks passed!
+- Ruff full backend: All checks passed!
+- pytest --collect-only: 13 tests collected in tests/test_resume_storage.py; full suite collection produced no import errors.
+- Dependency-free unit checks run outside the DB-backed suite: 7 passed in 0.62s.
+- DB-backed pytest: BLOCKED. No local PostgreSQL service is installed/running and nothing listens on 127.0.0.1:5432. Setup failed before tests executed (12 errors at fixture setup). No database was created, migrated, truncated or otherwise modified by me.
+
+Strict boundaries observed
+- No cloud resources, R2 bucket, payment method, GitHub config, commit or push.
+- No Docker/Compose/local image build/container.
+- No frontend changes; frontend/vercel.json was not created.
+- No authentication, cookie, CORS or JWT changes.
+- All pre-existing uncommitted work preserved.
+
+A1 sequencing
+No frontend/vercel.json added. Waiting for an actual backend hosting URL; no placeholder destination used.
+
+Requested review
+Please review the A2 implementation and report one explicit decision: APPROVE, MODIFY, REJECT or INVESTIGATE.
+If MODIFY, list exact required changes. Do not treat this report as authorization for cloud resources, deployment, GitHub operations or payment actions.

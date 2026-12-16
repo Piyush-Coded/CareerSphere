@@ -23,13 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { normalizeError } from "@/lib/api/errors";
 import { formatDate, formatStatus } from "@/lib/utils";
 import type { Job } from "@/lib/api/types";
-import {
-  applicationsApi,
-  jobsApi,
-  recommendationsApi,
-  resumesApi,
-  studentKeys,
-} from "../api";
+import { applicationsApi, jobsApi, recommendationsApi, resumesApi, studentKeys } from "../api";
 import { ApplyDialog } from "../components/ApplyDialog";
 import { salaryLabel } from "../utils";
 
@@ -65,7 +59,10 @@ function JobBody({ job }: { job: Job }) {
           <CardContent>
             <div className="flex flex-wrap gap-2">
               {job.job_skills.map((item) => (
-                <Badge key={`${job.id}-${item.skill.id}`} variant={item.is_required ? "default" : "outline"}>
+                <Badge
+                  key={`${job.id}-${item.skill.id}`}
+                  variant={item.is_required ? "default" : "outline"}
+                >
                   {item.skill.name}
                   {item.is_required ? " · required" : " · nice to have"}
                 </Badge>
@@ -221,10 +218,7 @@ export function JobDetailPage() {
                   </Link>
                 </Button>
               ) : (
-                <Button
-                  onClick={() => setApplyOpen(true)}
-                  disabled={!isPublished || expired}
-                >
+                <Button onClick={() => setApplyOpen(true)} disabled={!isPublished || expired}>
                   <Send className="h-4 w-4" aria-hidden /> Apply
                 </Button>
               )}
@@ -276,7 +270,9 @@ export function JobDetailPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-end justify-between">
-                  <span className="text-2xl font-bold">{Math.round(gapQuery.data.readiness_score)}%</span>
+                  <span className="text-2xl font-bold">
+                    {Math.round(gapQuery.data.readiness_score)}%
+                  </span>
                   <Badge variant="outline">readiness</Badge>
                 </div>
                 <Progress value={gapQuery.data.readiness_score} label="Skill readiness" />

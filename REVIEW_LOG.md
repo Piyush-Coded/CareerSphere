@@ -15,7 +15,8 @@
 | 2026-12-12 | Frontend milestone 2 — public website | Accepted |
 | 2026-12-14 | Frontend milestone 3 — student dashboard | Accepted |
 | 2026-12-14 | Frontend milestone 4 — recruiter workspace | Accepted |
-| 2026-12-14 | Frontend milestone 5 — admin workspace | Complete, submitted |
+| 2026-12-14 | Frontend milestone 5 - admin workspace | Accepted |
+| 2026-12-14 | Milestone 6 - E2E, recommendations, performance, release | In progress |
 
 ## 1. Backend milestone 1 review (2026-12-11)
 
@@ -168,7 +169,15 @@ pre-existing fast-refresh warnings), 32 tests PASS, production build PASS with a
 Fixed during verification: corrected user-count pluralisation and replaced a misleading
 “pipeline events tracked” subtitle with an accurate application total.
 
-**Verdict: submitted, awaiting reviewer response.**
+**Verdict: accepted.** Next: Milestone 6 — E2E, missing student features, performance and release polish.
+
+## 7. Milestone 6 — E2E, recommendations, performance and release (2026-12-14)
+
+Reviewer directive: Playwright E2E infrastructure and workflows, complete student recommendations and
+skill-gap features from existing endpoints, security regression tests, bundle/performance work,
+responsive polish, and release documentation.
+
+_Work in progress._
 
 ## Open review threads
 
@@ -178,3 +187,35 @@ Fixed during verification: corrected user-count pluralisation and replaced a mis
 4. Production bundle still emits a chunk-size advisory; recruiter and admin routes are split, shared
    vendor chunks remain for the performance milestone.
 5. Docker build remains unverifiable locally (Docker not installed); artifacts will be static-validated.
+## 7) Milestone 6 — E2E, student recommendations/skill-gap, responsive/polish, docs
+
+### Prompt given (summary)
+- Complete M6: Playwright E2E infra + specs (auth/public/student/recruiter/admin/authorization/responsive), complete student recommendations + skill-gap from existing endpoints, security regression tests, performance optimization (initial JS <250KB gzip), responsive polish 1440/768/390, docs updates (FRONTEND_INTEGRATION/openapi/TESTING/DEPLOYMENT), run required commands with real outputs. No weakening backend protections. Stop after report.
+
+### Actions taken
+- Added Playwright config (rontend/playwright.config.ts) with webServer (backend+frontend), global setup/teardown seeding disposable data via real API (rontend/e2e/global-setup.ts, global-teardown.ts, helpers). Specs: auth, public, student, recruiter, admin, authorization, responsive.
+- Student recommendations + skill-gap pages already wired to existing endpoints; routes lazy-loaded.
+- Fixed responsive overflow at 390px (AppLayout min-w/overflow handling, PageHeader wrap/min-w-0, button max-width, admin/recruiter/student card/list wrapping). 
+- Fixed Vitest picking up Playwright e2e specs by excluding e2e/** in ite.config.ts.
+- Fixed Ruff import ordering in ackend/alembic/env.py.
+- Added docs: docs/TESTING.md, docs/DEPLOYMENT.md; updated DEVELOPMENT_PLAN.md.
+
+### Verification (real outputs)
+- backend pytest -q -p no:cacheprovider: 203 passed, 0 failed (2 deprecation warnings: Starlette httpx testclient note; 422 constant name). Clean run after stopping overlapping pytest processes.
+- backend uff check .: All checks passed.
+- frontend 
+pm run typecheck: pass.
+- frontend 
+pm run lint: pass (2 warnings, pre-existing uth-context fast-refresh only-export-components).
+- frontend 
+pm run test: 5 files passed, 32 tests passed.
+- frontend 
+pm run build: pass; initial entry index-BMrTYWv8.js 495.43 kB / gzip 150.46 kB (<250 KB gzip target); role workspaces lazy-loaded.
+- frontend 
+pm run test:e2e: 31 passed (1.6m).
+- frontend 
+pm run format:check: pass.
+
+### Notes / blockers
+- Docker unavailable locally; Docker runtime validation not executed (static only).
+- No backend protections weakened; E2E uses disposable seeded data.

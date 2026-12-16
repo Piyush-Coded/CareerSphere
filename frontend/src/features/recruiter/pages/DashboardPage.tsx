@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+﻿import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
@@ -121,7 +121,7 @@ export function RecruiterDashboardPage() {
                 value:
                   stats?.average_match_score != null
                     ? `${Math.round(stats.average_match_score)}%`
-                    : "—",
+                    : "â€”",
                 detail: "Across scored applications",
                 icon: TrendingUp,
               },
@@ -143,15 +143,16 @@ export function RecruiterDashboardPage() {
             ))}
           </div>
 
-          <div className="grid gap-6 xl:grid-cols-[1.2fr_1fr]">
-            <div className="space-y-6">
+          <div className="grid min-w-0 gap-6 xl:grid-cols-[1.2fr_1fr]">
+            <div className="min-w-0 space-y-6">
               <Card>
-                <CardHeader className="flex-row items-center justify-between space-y-0">
+                <CardHeader className="flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-between">
                   <CardTitle>Application pipeline</CardTitle>
                   <Badge variant="outline">{applicationTotal} total</Badge>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  {(stats?.applications_by_status ?? []).filter((row) => row.count > 0).length === 0 ? (
+                  {(stats?.applications_by_status ?? []).filter((row) => row.count > 0).length ===
+                  0 ? (
                     <p className="text-sm text-muted-foreground">
                       No applications yet. Publish a job and share it with candidates.
                     </p>
@@ -162,8 +163,8 @@ export function RecruiterDashboardPage() {
                         <div key={row.status} className="space-y-1.5">
                           <div className="flex items-center justify-between text-sm">
                             <span>{formatStatus(row.status)}</span>
-                            <span className="text-muted-foreground">
-                              {row.count} ·{" "}
+                            <span className="shrink-0 text-muted-foreground">
+                              {row.count} Â·{" "}
                               {applicationTotal
                                 ? Math.round((row.count / applicationTotal) * 100)
                                 : 0}
@@ -181,7 +182,7 @@ export function RecruiterDashboardPage() {
               </Card>
 
               <Card>
-                <CardHeader className="flex-row items-center justify-between space-y-0">
+                <CardHeader className="flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-between">
                   <CardTitle>Top jobs</CardTitle>
                   <Button asChild variant="ghost" size="sm">
                     <Link to="/recruiter/jobs">
@@ -209,7 +210,7 @@ export function RecruiterDashboardPage() {
                           key={job.job_id}
                           className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                         >
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <Link
                               to={`/recruiter/jobs/${job.job_id}/edit`}
                               className="truncate text-sm font-medium hover:underline"
@@ -217,8 +218,8 @@ export function RecruiterDashboardPage() {
                               {job.title}
                             </Link>
                             <p className="mt-0.5 text-xs text-muted-foreground">
-                              {job.views} view{job.views === 1 ? "" : "s"} ·{" "}
-                              {job.applications} application{job.applications === 1 ? "" : "s"}
+                              {job.views} view{job.views === 1 ? "" : "s"} Â· {job.applications}{" "}
+                              application{job.applications === 1 ? "" : "s"}
                             </p>
                           </div>
                           <JobStatusBadge status={job.status} />
@@ -230,9 +231,9 @@ export function RecruiterDashboardPage() {
               </Card>
             </div>
 
-            <div className="space-y-6">
+            <div className="min-w-0 space-y-6">
               <Card>
-                <CardHeader className="flex-row items-center justify-between space-y-0">
+                <CardHeader className="flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-between">
                   <CardTitle>Upcoming interviews</CardTitle>
                   <Button asChild variant="ghost" size="sm">
                     <Link to="/recruiter/interviews">
@@ -255,30 +256,30 @@ export function RecruiterDashboardPage() {
                     <EmptyState
                       icon={CalendarClock}
                       title="No interviews scheduled"
-                      description="Schedule an interview from an applicant’s page to see it here."
+                      description="Schedule an interview from an applicantâ€™s page to see it here."
                       className="border-0 bg-transparent px-2 py-6"
                     />
                   ) : (
                     <div className="divide-y divide-border">
                       {(upcoming.data?.items ?? []).map((interview) => (
                         <div key={interview.id} className="py-3 first:pt-0 last:pb-0">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
+                          <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                            <div className="min-w-0 flex-1">
                               <Link
                                 to={`/recruiter/applicants/${interview.application_id}`}
                                 className="truncate text-sm font-medium hover:underline"
                               >
                                 {interview.application.student.full_name}
                               </Link>
-                              <p className="truncate text-xs text-muted-foreground">
+                              <p className="break-words text-xs text-muted-foreground">
                                 {interview.application.job.title}
                               </p>
                             </div>
                             <Badge variant="warning">{MODE_LABELS[interview.mode]}</Badge>
                           </div>
                           <p className="mt-1 text-xs text-muted-foreground">
-                            {formatDateTime(interview.scheduled_at)} ·{" "}
-                            {interview.duration_minutes} min
+                            {formatDateTime(interview.scheduled_at)} Â· {interview.duration_minutes}{" "}
+                            min
                           </p>
                         </div>
                       ))}
@@ -288,7 +289,7 @@ export function RecruiterDashboardPage() {
               </Card>
 
               <Card>
-                <CardHeader className="flex-row items-center justify-between space-y-0">
+                <CardHeader className="flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-between">
                   <CardTitle>Recent activity</CardTitle>
                   <Button asChild variant="ghost" size="sm">
                     <Link to="/recruiter/applicants">Pipeline</Link>
@@ -310,18 +311,18 @@ export function RecruiterDashboardPage() {
                       {activity.map((item) => (
                         <li key={item.id} className="flex gap-3">
                           <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
-                          <div className="min-w-0">
-                            <p className="text-sm">
+                          <div className="min-w-0 flex-1">
+                            <p className="min-w-0 break-words text-sm">
                               <Link
                                 to={`/recruiter/applicants/${item.applicationId}`}
                                 className="font-medium hover:underline"
                               >
                                 {item.student}
                               </Link>{" "}
-                              → {formatStatus(item.status)}
+                              â†’ {formatStatus(item.status)}
                             </p>
-                            <p className="truncate text-xs text-muted-foreground">
-                              {item.job} · {formatDate(item.at)}
+                            <p className="break-words text-xs text-muted-foreground">
+                              {item.job} Â· {formatDate(item.at)}
                             </p>
                           </div>
                         </li>
@@ -366,9 +367,7 @@ export function RecruiterDashboardPage() {
             </span>
             <span>
               <span className="block text-sm font-semibold">{item.title}</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                {item.description}
-              </span>
+              <span className="mt-0.5 block text-xs text-muted-foreground">{item.description}</span>
             </span>
           </Link>
         ))}

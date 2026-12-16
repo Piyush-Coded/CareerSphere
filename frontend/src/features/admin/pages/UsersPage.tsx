@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Search, ShieldCheck, UserCog, UserRoundX, X } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -219,12 +219,12 @@ export function AdminUsersPage() {
                         ) : null}
                         {isSelf ? <Badge variant="outline">You</Badge> : null}
                       </div>
-                      <p className="mt-0.5 text-sm text-muted-foreground">{user.email}</p>
+                      <p className="mt-0.5 break-all text-sm text-muted-foreground">{user.email}</p>
                       <p className="mt-1 text-xs text-muted-foreground">
                         Joined {formatDate(user.created_at)}
                         {user.last_login_at
-                          ? ` · Last login ${formatDate(user.last_login_at)}`
-                          : " · No login recorded"}
+                          ? ` Â· Last login ${formatDate(user.last_login_at)}`
+                          : " Â· No login recorded"}
                       </p>
                     </div>
                   </div>

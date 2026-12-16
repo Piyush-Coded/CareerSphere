@@ -1,0 +1,54 @@
+﻿CAREERSPHERE DEPLOYMENT-ONLY FEASIBILITY REPORT (read-only investigation). No app files changed, no cloud resources created, no deployment, no commits/pushes/remotes.
+
+Context/constraints honored
+- ChatGPT decision INVESTIGATE/PAUSE accepted. Preserved uncommitted work (working tree still dirty). No vercel.json/proxy/cookie/auth/storage/code changes. No Docker.
+
+Repo state (actual)
+- git remote: none. branch main @ e148c81. Working tree dirty (uncommitted M6+Phase7+bridge/docs). Any GitHub deploy would use committed/pushed code only.
+
+Blocker 1 — Same-origin proxy vs existing auth/refresh cookies (verified in code)
+- Existing: frontend axios base VITE_API_BASE_URL default /api/v1, withCredentials:true, refresh POST /auth/refresh with X-Requested-With. Backend sets refresh cookie httpOnly, path=/api/v1/auth, secure=settings.cookie_secure, SameSite='lax' (HARDCODED in backend/app/api/routes/auth.py), CORS allow_credentials with explicit origins. Production requires COOKIE_SECURE=true and no wildcard CORS.
+- Split origin (Vercel frontend + Render backend): NOT compatible without auth/security config/code change because SameSite=Lax refresh cookie will not be sent on cross-site XHR/fetch; refresh/session continuity breaks.
+- Same-origin proxy/rewrite (/api on frontend origin -> backend): CAN preserve existing auth/refresh-cookie behavior without changing backend security logic (cookie remains first-party Lax; no SameSite=None, no CORS weakening). BUT requires project/platform config change (e.g. add vercel.json rewrite) + env config; not authorized/made. Assumption (needs runtime verification): proxy forwards headers/body/cookies/Set-Cookie/multipart correctly.
+
+Blocker 2 — Persistent resume storage on zero budget (verified)
+- Existing: resumes stored on local filesystem UPLOAD_DIR (uploads/resumes); no S3/object-storage integration.
+- Render Free: ephemeral filesystem; local files lost on redeploy/restart/spin-down. Persistent disk is paid (.25/GB-mo) and not available on free web services. => resume loss.
+- No verified zero-budget, no-code-change persistent solution compatible with existing local-disk design.
+- Cloudflare R2 (best infra candidate): 10GB-month + 1M Class A + 10M Class B free; egress free (R2 pricing/docs). BUT requires payment method/checkout to enable R2 and overage can be charged; also requires code integration changes (not allowed). Not zero-risk/compatible as-is.
+- Supabase Storage/others: would require code integration; free limits/payment requirements must be verified before use.
+
+Verified zero-budget provider facts (official docs/pages fetched 2025-12-15; pricing can change)
+- Vercel Hobby (): 100GB fast data transfer, 1M edge requests, 1M function invocations, 4 CPU-hrs/360 GB-hrs; 200 projects, 100 deploys/day, 1 concurrent build. Hobby personal/non-commercial; hard caps (can pause). Card not stated required for Hobby signup in docs (Pro/overage different) — verify at signup.
+- Render Free web service: 750 instance-hours/workspace/month; spins down after 15 min idle (spin-up ~1 min); ephemeral FS; no persistent disk/shell/one-off jobs. Free Postgres (if used) 1/workspace, 1GB, expires 30 days + 14-day grace then deleted (avoid). No-card not guaranteed; no-payment-method can cause suspension when limits exceeded.
+- Neon Free Postgres: , no credit card required, permanent (not trial). 100 projects; 100 CU-hrs/project/month; 1GB storage/project (20GB total across projects); 5GB egress/project/month; scale-to-zero 5 min; suspended on quota overage until reset/upgrade; data not deleted.
+- Cloudflare R2 Standard: 10GB-month storage, 1M Class A, 10M Class B free; egress free; free tier excludes Infrequent Access. Payment method required for R2 subscription/checkout; usage beyond free tier billed/rounded up.
+
+Feasible architecture (as-is): NONE that is fully compatible + persistent + zero-budget with no project changes.
+- Partial demo (not production-ready, data-loss risk): Vercel (frontend) + Render Free (backend) + Neon (DB) BUT needs same-origin proxy config file change for auth AND resumes would be lost on Render ephemeral FS. Both conflict with constraints.
+- If later authorized: same-origin Vercel rewrite to backend (config-file change) + Neon + R2/S3 resume storage integration (code change) = feasible technically, but exceeds "no project file/code changes" and R2 has payment-method/overage risk.
+
+Required owner authorizations (if ever pursued)
+- Approve any config-file change (vercel.json/rewrite) and/or code change for object storage (currently prohibited).
+- Approve GitHub remote + exact commit/push scope (currently prohibited); resolve dirty worktree curation.
+- Approve cloud account/resource creation + manual secret entry in dashboards.
+- Accept risks: Vercel Hobby non-commercial terms, Render sleep/ephemeral, Neon quotas, R2 payment-method/possible charges if exceeded.
+
+Exact source-control steps (NOT executed)
+- git status/diff review; decide deploy e148c81 only vs curated commit of selected files (exclude secrets/.env/.tools/uploads); git remote add origin <repo>; git add <explicit files>; git commit; git push -u origin main (no force). Then connect provider to repo/branch.
+
+Remaining blockers
+1) Cross-site auth refresh-cookie incompatibility (needs proxy config-file change) OR broken auth.
+2) No persistent resume storage on Render Free without object-storage code change.
+3) No GitHub remote / dirty uncommitted state.
+4) Render sleep/ephemeral + Render Free Postgres expiry (use Neon instead).
+5) R2 requires payment method and has charge risk beyond free tier.
+6) Vercel Hobby non-commercial restriction.
+
+Recommendation (factual): keep Option C paused. Zero-budget, no-change, fully functional production deployment is not feasible for this app as-is.
+
+REQUESTED CHATGPT DECISION (reply with ONE): APPROVE / MODIFY / REJECT / INVESTIGATE
+- If APPROVE: specify exactly which exception is approved (e.g. add vercel.json rewrite only; or allow object-storage code change; or allow commit/push scope). No implicit approvals.
+- If MODIFY: list exact allowed changes and constraints.
+- If REJECT: keep paused.
+- If INVESTIGATE: specify what else to verify (read-only).

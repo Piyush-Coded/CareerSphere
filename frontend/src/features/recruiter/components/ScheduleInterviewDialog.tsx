@@ -39,7 +39,9 @@ function initialValues(interview?: ScheduledInterview | null): ScheduleFormState
   start.setMinutes(0, 0, 0);
   return {
     application_id: interview?.application_id ?? "",
-    scheduled_at: interview ? toDateTimeLocal(interview.scheduled_at) : toDateTimeLocal(start.toISOString()),
+    scheduled_at: interview
+      ? toDateTimeLocal(interview.scheduled_at)
+      : toDateTimeLocal(start.toISOString()),
     duration_minutes: String(interview?.duration_minutes ?? 45),
     mode: interview?.mode ?? "video",
     location: interview?.location ?? "",
@@ -261,7 +263,11 @@ export function ScheduleInterviewDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={mutation.isPending}>
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={mutation.isPending}
+          >
             Cancel
           </Button>
           <Button onClick={submit} disabled={mutation.isPending}>

@@ -142,12 +142,7 @@ function QuestionCard({
                 {answer ? "Update answer" : "Save answer"}
               </Button>
               {editing && answer ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setEditing(false)}
-                >
+                <Button type="button" size="sm" variant="outline" onClick={() => setEditing(false)}>
                   Cancel
                 </Button>
               ) : null}
@@ -158,9 +153,7 @@ function QuestionCard({
             <p className="whitespace-pre-line text-sm leading-relaxed">{answer}</p>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            No answer submitted for this question.
-          </p>
+          <p className="text-sm text-muted-foreground">No answer submitted for this question.</p>
         )}
       </CardContent>
     </Card>
@@ -231,9 +224,7 @@ export function InterviewDetailPage() {
   const answeredCount = session.questions.filter((question) =>
     Boolean(answerMap.get(question.id)),
   ).length;
-  const progress = session.questions.length
-    ? (answeredCount / session.questions.length) * 100
-    : 0;
+  const progress = session.questions.length ? (answeredCount / session.questions.length) * 100 : 0;
   const feedback = session.feedback;
 
   return (

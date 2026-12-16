@@ -1,0 +1,688 @@
+ChatGPT said:
+CAREERSPHERE RC1 — Owner / OpenCode Execution Plan
+PLAN
+A2 conditional
+Deployment not authorized
+
+The correct execution order is:
+
+Finish A2 verification → finalize A2 acceptance → settle hosting and storage decisions → authorize infrastructure → implement A1 → stage and verify → production deployment.
+
+Do not combine these phases. Each phase has a separate approval gate. OpenCode can handle routine investigation, implementation, testing, documentation and reporting. You handle account ownership, explicit permissions, billing and irreversible actions.
+
+A. OWNER MANUAL TASKS
+Step 0 — Preserve the current project state
+No additional authorization required
+
+Before doing anything else:
+
+Keep the project directory unchanged.
+
+Do not discard or reset the dirty working tree.
+
+Do not switch branches or attempt to clean untracked files.
+
+Keep the verified ChatGPT bridge available.
+
+Confirm that OpenCode is still operating on the correct CareerSphere project.
+
+Tell OpenCode:
+
+Writing
+
+Continue CareerSphere RC1 from the existing project state.
+
+First, perform a read-only status check:
+
+Confirm branch and HEAD.
+
+Report all modified and untracked files.
+
+Confirm the existing uncommitted work is preserved.
+
+Confirm no Git remote is configured.
+
+Confirm no cloud resources or deployment have been created.
+
+Do not reset, clean, stash, checkout, commit, push, or modify files during this check.
+
+Save a concise status report and wait for the next instruction.
+
+Step 1 — Authorize PostgreSQL test environment
+Owner authorization required
+
+This is the immediate blocker.
+
+A2 cannot receive final acceptance until the database-backed tests pass.
+
+The proposed testing method is a temporary portable PostgreSQL installation:
+
+Download official PostgreSQL binaries.
+
+Extract into a temporary directory.
+
+Create a dedicated temporary test data directory.
+
+Start PostgreSQL on loopback only.
+
+Run the required tests.
+
+Stop the temporary server.
+
+Remove the temporary binaries and data directory.
+
+No Docker, SQLite, cloud database or production database.
+
+Your manual decision:
+
+Authorize OpenCode to download, verify, extract, execute and clean up a temporary PostgreSQL installation.
+
+You have not authorized this yet.
+
+Once you explicitly authorize it, tell OpenCode:
+
+Writing
+
+OWNER AUTHORIZATION GRANTED: Temporary portable PostgreSQL testing for CareerSphere A2 only.
+
+You are authorized to:
+
+Download PostgreSQL binaries from an official source.
+
+Verify the downloaded files and their integrity.
+
+Extract them into a temporary directory.
+
+Initialize a dedicated temporary test data directory.
+
+Run PostgreSQL bound to 127.0.0.1 only.
+
+Run:
+pytest tests/test_resume_storage.py tests/test_resumes.py -q
+
+Stop PostgreSQL.
+
+Remove the temporary binaries and test data after successful shutdown.
+
+Restrictions:
+
+No Docker or containers.
+
+No SQLite.
+
+No cloud database.
+
+No production database.
+
+No database migration against any existing non-test database.
+
+No changes to authentication, cookies, CORS, JWT or application security.
+
+No unrelated project changes.
+
+Preserve all existing uncommitted work.
+
+Before starting, report the selected PostgreSQL version, source, download size and temporary paths. Stop if integrity verification fails or the test database cannot be isolated.
+
+After completion, report exact test results, cleanup status and any failures. Do not proceed to A1.
+
+If you do not grant this authorization: stop here. A2 remains conditional.
+
+Step 2 — Decide hosting eligibility and budget
+Owner decision required before resource creation
+
+The proposed hosting architecture is:
+
+Browser / CareerSphere frontend
+
+Frontend hosting provider — Vercel or an eligible alternative
+
+Same-origin /api proxy
+
+FastAPI backend
+
+Backend hosting — proposed Render
+
+Neon
+
+PostgreSQL
+
+Cloudflare R2
+
+Private resume storage
+
+You need to decide:
+
+Decision
+
+	
+
+Owner action
+
+
+
+
+Frontend hosting
+
+	
+
+Approve Vercel or require an alternative
+
+
+
+
+Vercel eligibility
+
+	
+
+Confirm intended personal, educational or commercial use and acceptable plan
+
+
+
+
+Backend hosting
+
+	
+
+Approve proposed Render or select another provider
+
+
+
+
+Database
+
+	
+
+Approve Neon or another PostgreSQL provider
+
+
+
+
+Resume storage
+
+	
+
+Approve R2 and its billing/overage exposure
+
+
+
+
+Monthly budget
+
+	
+
+Set the maximum acceptable recurring cost
+
+Important considerations:
+
+Vercel Hobby has personal/non-commercial eligibility restrictions that must be checked against your intended use.
+
+R2 has usage allowances, but billing exposure and payment-method requirements must be accepted.
+
+A provider being free does not mean the architecture is free of operational risks.
+
+Render's ephemeral filesystem cannot be used as permanent resume storage.
+
+Tell OpenCode now (research only):
+
+Writing
+
+Prepare a hosting decision report for CareerSphere.
+
+Research and compare:
+
+Vercel and eligible frontend hosting alternatives.
+
+Render and eligible FastAPI hosting alternatives.
+
+Neon and PostgreSQL alternatives.
+
+Cloudflare R2 and persistent object storage alternatives.
+
+Evaluate:
+
+Current eligibility and terms of use.
+
+Free-tier limitations.
+
+Payment method requirements.
+
+Billing and overage risks.
+
+Persistent filesystem/storage behavior.
+
+Custom domains and HTTPS.
+
+Backend request-body limits and upload handling.
+
+Support for the existing cookie and same-origin proxy architecture.
+
+Use current official provider documentation and cite sources.
+
+Do not create accounts, log in, create resources, enter payment information, modify project files, or implement A1.
+
+Return a recommendation with estimated recurring costs and explicit risks. Wait for owner selection.
+
+Step 3 — Owner account setup and billing
+Only after Step 2 decisions
+
+After choosing providers:
+
+Create or access the required accounts yourself.
+
+Complete email and identity verification where required.
+
+Review the provider's terms and pricing.
+
+Add payment information only if you accept the exposure.
+
+Enable billing alerts and spending limits where available.
+
+Create no production resources until the next authorization gate.
+
+Never send passwords, API keys, payment details, recovery codes or session cookies through the ChatGPT bridge.
+
+You should enter secrets directly into provider dashboards or approved secret-management interfaces.
+
+Tell OpenCode:
+
+Writing
+
+Owner has completed the selected provider account setup.
+
+Do not assume permission to create resources.
+
+Prepare a resource-creation checklist for the approved providers, including:
+
+Resource names.
+
+Region.
+
+Plan/tier.
+
+Expected cost.
+
+Network access.
+
+Data persistence.
+
+Required environment variables.
+
+Security configuration.
+
+Destruction and rollback implications.
+
+Wait for explicit owner authorization for each resource-creation operation.
+
+Step 4 — Approve GitHub repository setup
+Owner authorization required
+
+Current state:
+
+Branch: main
+
+HEAD: e148c81
+
+Working tree: dirty
+
+No Git remote configured.
+
+Before adding GitHub:
+
+Decide whether the repository will be public or private.
+
+Review all uncommitted changes.
+
+Check for accidentally included credentials, .env files, personal data and uploaded resumes.
+
+Decide whether you authorize creating a GitHub repository and adding a remote.
+
+Separately decide whether commits and pushes are allowed.
+
+Recommended order: repository creation → remote configuration → review changes → explicit commit approval → explicit push approval.
+
+These are separate permissions. Approving one does not approve the others.
+
+Tell OpenCode after you decide:
+
+Writing
+
+Owner has authorized the specified GitHub repository setup.
+
+First inspect the working tree and secret exposure risks.
+
+Do not commit or push.
+
+Only configure the exact owner-approved remote. Preserve all uncommitted changes. Report the repository URL, remote configuration and security review results.
+
+Wait for separate commit and push authorization.
+
+B. OPENCODE-ASSIGNED WORK
+
+The following tasks are assigned to OpenCode, with their authorization gates.
+
+Phase 1 — Complete A2
+Waiting for PostgreSQL binary authorization
+
+Task
+
+	
+
+Scope
+
+	
+
+Expected output
+
+
+
+
+1.1
+
+	
+
+Prepare isolated test plan
+
+	
+
+PostgreSQL version, paths and commands
+
+
+
+
+1.2
+
+	
+
+Run PostgreSQL tests
+
+	
+
+Actual passing/failing test output
+
+
+
+
+1.3
+
+	
+
+Inspect transaction behavior
+
+	
+
+Upload, delete, restore and compensation evidence
+
+
+
+
+1.4
+
+	
+
+Final A2 audit
+
+	
+
+Source diff review and security assessment
+
+
+
+
+1.5
+
+	
+
+Update documentation
+
+	
+
+AI_HANDOFF, REVIEW_LOG, PROJECT_PROGRESS
+
+The only authorized next action before PostgreSQL authorization is planning and reporting. No binary download or execution.
+
+A2 final acceptance conditions
+Storage tests pass against PostgreSQL.
+Resume route tests pass against PostgreSQL.
+Transaction rollback and compensation behavior verified.
+Local storage tests pass.
+Mocked R2 tests pass.
+Key validation tests pass.
+Full backend Ruff passes.
+Compile checks pass.
+git diff --check passes.
+No authentication/security regressions.
+Temporary PostgreSQL resources stopped and cleaned up.
+Final diff reviewed.
+Documentation updated.
+
+When all conditions pass, OpenCode sends the complete evidence to ChatGPT through the verified bridge.
+
+ChatGPT then makes the final A2 acceptance decision.
+
+Phase 2 — Hosting and infrastructure preparation
+Requires provider selection and resource authorization
+
+OpenCode can perform provider research and create implementation plans without creating infrastructure.
+
+After you select and authorize providers, assign:
+
+| Task | Expected output |
+|---|---|
+| 2.1 | Backend deployment configuration audit | Required environment variables and startup command |
+| 2.2 | Database configuration audit | Neon connection settings and SSL requirements |
+| 2.3 | Storage configuration audit | Private R2 bucket settings and credentials handling |
+| 2.4 | Resource setup | Only explicitly authorized resources |
+| 2.5 | Deployment environment preparation | Staging configuration and secret checklist |
+
+No resource should be created merely because it appears in a plan.
+
+Phase 3 — A1 implementation
+Requires actual backend URL and explicit A1 authorization
+
+A1 is the frontend same-origin proxy implementation.
+
+It must wait until:
+
+A2 has received final acceptance.
+
+A backend hosting provider is selected.
+
+The actual backend URL exists.
+
+The owner authorizes A1 implementation.
+
+Expected implementation:
+
+Add frontend/vercel.json only if Vercel is selected.
+
+Configure the /api/:path* rewrite to the actual backend URL.
+
+Set frontend API base URL to /api/v1.
+
+Preserve the existing authentication and cookie model.
+
+Do not change JWT, CORS, refresh rotation or authorization behavior.
+
+Verify request and response handling.
+
+A1 staging tests
+Login and registration.
+Refresh cookie receives correct attributes.
+Refresh requests work through the same-origin proxy.
+Logout works.
+Authenticated API calls work.
+Multipart resume upload works.
+Five-megabyte upload limit is preserved.
+Resume download authorization works.
+Recruiter/student/admin role permissions remain intact.
+No frontend regression.
+No secrets exposed in frontend bundles.
+
+OpenCode must not use a placeholder backend hostname.
+
+Phase 4 — Staging verification
+Requires staging resources and owner approval
+
+Once infrastructure exists, OpenCode should:
+
+Deploy the backend to staging.
+
+Configure database connectivity.
+
+Configure private object storage.
+
+Deploy the frontend.
+
+Verify the proxy.
+
+Run smoke and integration tests.
+
+Inspect backend logs for errors and sensitive information.
+
+Report every failed test and unresolved issue.
+
+Do not deploy to production at this stage.
+
+Phase 5 — Production release
+Separate production authorization required
+
+Only after staging passes:
+
+Review final deployment diff.
+
+Review production environment variables.
+
+Verify database backups and migration strategy.
+
+Verify resume storage permissions and persistence.
+
+Review domain and HTTPS configuration.
+
+Confirm rollback procedure.
+
+Confirm spending limits and provider billing.
+
+Obtain explicit production deployment approval.
+
+Production deployment is a separate decision from staging approval.
+
+C. Dependency order and parallel work
+
+Preserve current state
+
+Read-only status and working-tree inventory.
+
+PostgreSQL owner authorization
+
+No binary download or execution before approval.
+
+A2 PostgreSQL verification
+
+Run storage and resume tests.
+
+ChatGPT final A2 review
+
+Accept or request modifications.
+
+Hosting/provider decisions
+
+Choose providers, eligibility and budget.
+
+Owner resource authorization
+
+Accounts, payment and infrastructure permissions.
+
+Backend and storage staging
+
+Configure and verify authorized resources.
+
+Actual backend URL + A1 authorization
+
+Implement the frontend proxy.
+
+Staging verification
+
+Run end-to-end and security checks.
+
+Production authorization
+
+Deploy only after explicit approval.
+
+Work that can happen in parallel:
+
+Provider research can happen while waiting for PostgreSQL authorization.
+
+Hosting architecture documentation can be prepared while A2 is being verified.
+
+GitHub repository security review can happen independently of hosting research.
+
+A1 implementation cannot begin before the actual backend URL and A1 authorization.
+
+Production deployment cannot begin before staging acceptance and production authorization.
+
+D. Owner action tracker
+
+Manual task progress
+
+0/8 complete
+
+Confirm current project state with OpenCode
+
+Read-only status check; preserve dirty working tree.
+
+Decide whether to authorize temporary PostgreSQL binaries
+
+Immediate A2 verification blocker.
+
+Review hosting provider comparison
+
+Vercel eligibility, backend hosting, Neon, R2 and costs.
+
+Set up approved provider accounts
+
+Owner-controlled logins, billing and verification.
+
+Decide GitHub repository and remote permissions
+
+Commit and push require separate approval.
+
+Authorize specific cloud resources
+
+Only after provider and budget decisions.
+
+Authorize A1 after actual backend URL exists
+
+Frontend proxy implementation.
+
+Review and authorize production release
+
+Only after staging passes.
+
+This checklist is a planning aid; checking an item does not authorize any operation.
+
+E. Immediate instruction
+
+The next step is not deployment, GitHub, cloud setup or A1.
+
+It is the PostgreSQL authorization decision.
+
+Until then, OpenCode should only:
+
+Preserve the project state.
+
+Prepare the temporary PostgreSQL execution plan.
+
+Research hosting options.
+
+Prepare documentation and decision reports.
+
+Current project decision: PLAN
+
+A2: Key hardening approved; final acceptance pending PostgreSQL tests.
+
+A1: Not authorized.
+
+Cloud and production: Not authorized.
+
+ChatGPT can make mistakes. Check important info.

@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, CalendarPlus, CheckCircle2, Clock, MapPin, Phone, Video, XCircle } from "lucide-react";
+import {
+  CalendarClock,
+  CalendarPlus,
+  CheckCircle2,
+  Clock,
+  MapPin,
+  Phone,
+  Video,
+  XCircle,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { PageHeader } from "@/components/data/PageHeader";
 import { Pagination } from "@/components/data/Pagination";
@@ -202,8 +211,7 @@ export function RecruiterInterviewsPage() {
                         </Badge>
                       </div>
                       <p className="text-sm text-muted-foreground">
-                        {interview.application.job.title} ·{" "}
-                        {interview.application.job.company_name}
+                        {interview.application.job.title} · {interview.application.job.company_name}
                       </p>
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                         <span className="inline-flex items-center gap-1.5 font-medium">
@@ -229,7 +237,9 @@ export function RecruiterInterviewsPage() {
 
                     <div className="flex flex-wrap items-center gap-2">
                       <Button asChild size="sm" variant="outline">
-                        <Link to={`/recruiter/applicants/${interview.application_id}`}>Applicant</Link>
+                        <Link to={`/recruiter/applicants/${interview.application_id}`}>
+                          Applicant
+                        </Link>
                       </Button>
                       {active ? (
                         <>

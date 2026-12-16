@@ -2,7 +2,16 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Building2, CheckCircle2, Globe, Loader2, MapPin, Pencil, Plus, ShieldCheck } from "lucide-react";
+import {
+  Building2,
+  CheckCircle2,
+  Globe,
+  Loader2,
+  MapPin,
+  Pencil,
+  Plus,
+  ShieldCheck,
+} from "lucide-react";
 import { PageHeader } from "@/components/data/PageHeader";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
@@ -120,11 +129,17 @@ function CompanyDialog({
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="company-name">Company name</Label>
               <Input id="company-name" {...register("name")} />
-              {errors.name ? <p className="text-xs text-destructive">{errors.name.message}</p> : null}
+              {errors.name ? (
+                <p className="text-xs text-destructive">{errors.name.message}</p>
+              ) : null}
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="company-tagline">Tagline</Label>
-              <Input id="company-tagline" {...register("tagline")} placeholder="What you build, in one line" />
+              <Input
+                id="company-tagline"
+                {...register("tagline")}
+                placeholder="What you build, in one line"
+              />
               {errors.tagline ? (
                 <p className="text-xs text-destructive">{errors.tagline.message}</p>
               ) : null}
@@ -386,9 +401,7 @@ export function RecruiterProfilePage() {
         </div>
       </div>
 
-      {dialogOpen ? (
-        <CompanyDialog company={editing} open onOpenChange={setDialogOpen} />
-      ) : null}
+      {dialogOpen ? <CompanyDialog company={editing} open onOpenChange={setDialogOpen} /> : null}
     </div>
   );
 }

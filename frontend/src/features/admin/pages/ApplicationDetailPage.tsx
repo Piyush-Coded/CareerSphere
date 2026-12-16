@@ -149,7 +149,10 @@ export function AdminApplicationDetailPage() {
               ) : (
                 <ol className="space-y-4">
                   {events.map((event) => (
-                    <li key={event.id} className="relative border-l border-border pb-1 pl-4 last:pb-0">
+                    <li
+                      key={event.id}
+                      className="relative border-l border-border pb-1 pl-4 last:pb-0"
+                    >
                       <span className="absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full bg-primary" />
                       <div className="flex flex-wrap items-center gap-2">
                         <ApplicationStatusBadge status={event.to_status} />

@@ -1,15 +1,6 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Download,
-  FileText,
-  RefreshCw,
-  Sparkles,
-  Star,
-  Trash2,
-  Upload,
-  Wand2,
-} from "lucide-react";
+import { Download, FileText, RefreshCw, Sparkles, Star, Trash2, Upload, Wand2 } from "lucide-react";
 import { PageHeader } from "@/components/data/PageHeader";
 import { ResumeStatusBadge } from "@/components/data/StatusBadge";
 import { EmptyState } from "@/components/feedback/EmptyState";
@@ -76,7 +67,9 @@ function AnalysisDialog({
             </div>
             <div>
               <h3 className="text-sm font-semibold">Summary</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{analysis.summary}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                {analysis.summary}
+              </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
               {[
@@ -266,7 +259,10 @@ export function ResumesPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="rounded-lg border border-dashed border-border bg-muted/30 p-5">
-            <label htmlFor="resume-file" className="flex cursor-pointer flex-col items-center gap-2 text-center">
+            <label
+              htmlFor="resume-file"
+              className="flex cursor-pointer flex-col items-center gap-2 text-center"
+            >
               <span className="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary">
                 <Upload className="h-5 w-5" aria-hidden />
               </span>
@@ -334,7 +330,9 @@ export function ResumesPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    loading={downloadMutation.isPending && downloadMutation.variables?.id === resume.id}
+                    loading={
+                      downloadMutation.isPending && downloadMutation.variables?.id === resume.id
+                    }
                     onClick={() => downloadMutation.mutate(resume)}
                   >
                     <Download className="h-4 w-4" aria-hidden /> Download
@@ -398,7 +396,6 @@ export function ResumesPage() {
         open={analysisDialog.open}
         onOpenChange={(open) => setAnalysisDialog((current) => ({ ...current, open }))}
       />
-
     </div>
   );
 }

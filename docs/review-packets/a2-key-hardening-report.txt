@@ -1,0 +1,56 @@
+CAREERSPHERE — A2 KEY HARDENING REPORT (MODIFY RESPONSE)
+
+Authorized scope
+ChatGPT authorized a narrowly scoped key-hardening correction under the existing A2 implementation authorization. No A1, Vercel, cloud, bucket, deployment, GitHub, commit, push, Docker, auth or security-model changes were made.
+
+Files changed for this correction
+- backend/app/services/storage.py (central validation + call sites)
+- backend/tests/test_resume_storage.py (12 added tests)
+- docs/AI_HANDOFF.md, docs/PROJECT_PROGRESS.md, docs/REVIEW_LOG.md, docs/review-packets/* (review records)
+
+Key-hardening diff summary
+- Added `RESUME_KEY_PREFIX = "resumes/"`, `RESUME_FILENAME_PATTERN` and `ALLOWED_RESUME_SUFFIXES`.
+- Added central `validate_resume_key()` that accepts only `resumes/<safe-filename>` with an allowed resume suffix and rejects:
+  - missing prefix or empty key,
+  - absolute paths,
+  - `..` traversal sequences and dotfiles,
+  - `/` or `\\` separators in the filename,
+  - malformed/unsafe characters,
+  - unexpected extensions.
+- Validation is applied before staging, commit, local `_safe_path`, download iteration, download-to-path, exists, delete, restore and `temp_object()` for both local and R2 backends.
+- UUID-generated object keys are unchanged: `resumes/<uuid><extension>`.
+
+Tests added
+- 11 parametrized malicious/malformed key cases against every storage operation on both backends.
+- 1 positive UUID-key round-trip test.
+- Totals: 25 storage tests collected (up from 13).
+
+Verification actually executed
+- `ruff check backend`: All checks passed!
+- `compileall` on changed A2 Python files: compile_ok.
+- `pytest --collect-only`: 25 tests in `tests/test_resume_storage.py`; no import errors.
+- Dependency-free pytest outside the DB-backed suite: 19 passed in 0.77s.
+- `git diff --check` on A2 files and updated docs: PASS.
+- DB-backed pytest remains BLOCKED: no PostgreSQL service/install and no listener on 127.0.0.1:5432; fixture setup fails before tests execute. No database was created, migrated, truncated or modified.
+
+PostgreSQL lightweight testing recommendation
+- Lightest feasible option under the constraints: owner-approved temporary portable PostgreSQL binaries extracted into a temp directory, started on loopback with a dedicated test data directory, then stopped and removed after `pytest tests/test_resume_storage.py tests/test_resumes.py -q`.
+- Resource requirements: portable binaries plus a short-lived temp data directory; no Docker, no cloud resource, no production database, no SQLite substitution.
+- Separate authorization is required before any binary download/install. Nothing was installed or created.
+
+Remaining blockers / risks
+- PostgreSQL-backed transaction and compensation tests still must pass for final acceptance.
+- R2 remains mock-tested only; no credentials or cloud resources used.
+- Low-priority documented risk: local download checks object existence before streaming; deletion between check and iteration can error after response start.
+- `Content-Length` absence on streaming download was accepted for now by ChatGPT.
+- A1 remains deferred; `frontend/vercel.json` not created.
+
+Boundary confirmation
+- No unrelated project changes; all pre-existing dirty work preserved.
+- No GitHub operations, commits or pushes.
+- No cloud resources, R2 bucket, payment actions or deployment.
+- No Docker or containers.
+- No authentication, cookie, CORS or JWT changes.
+
+Requested decision
+Please review this correction and report an explicit decision: APPROVE, MODIFY, REJECT or INVESTIGATE. A2 should remain conditional until PostgreSQL-backed tests pass.

@@ -1,12 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  BriefcaseBusiness,
-  Building2,
-  ClipboardList,
-  FileText,
-  Video,
-  Users,
-} from "lucide-react";
+import { BriefcaseBusiness, Building2, ClipboardList, FileText, Video, Users } from "lucide-react";
 import { PageHeader } from "@/components/data/PageHeader";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { Badge } from "@/components/ui/badge";
@@ -206,7 +199,10 @@ export function AdminAnalyticsPage() {
             <CardTitle>Applications over time</CardTitle>
           </CardHeader>
           <CardContent>
-            <ActivityBars points={stats.application_timeline} label="Applications submitted by day" />
+            <ActivityBars
+              points={stats.application_timeline}
+              label="Applications submitted by day"
+            />
           </CardContent>
         </Card>
       </div>

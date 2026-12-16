@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+﻿import { useQuery } from "@tanstack/react-query";
 import {
   BriefcaseBusiness,
   Building2,
@@ -67,14 +67,49 @@ export function AdminOverviewPage() {
   const jobTotal = stats.jobs_by_status.reduce((sum, row) => sum + row.count, 0);
 
   const cards = [
-    { label: "Total users", value: totals.users, detail: `${totals.students} students · ${totals.recruiters} recruiter${totals.recruiters === 1 ? "" : "s"}`, icon: Users },
-    { label: "Companies", value: totals.companies, detail: "Recruiter organisations", icon: Building2 },
-    { label: "Jobs", value: totals.jobs, detail: `${totals.published_jobs} published`, icon: BriefcaseBusiness },
-    { label: "Applications", value: totals.applications, detail: "Across all jobs", icon: ClipboardList },
+    {
+      label: "Total users",
+      value: totals.users,
+      detail: `${totals.students} students Â· ${totals.recruiters} recruiter${totals.recruiters === 1 ? "" : "s"}`,
+      icon: Users,
+    },
+    {
+      label: "Companies",
+      value: totals.companies,
+      detail: "Recruiter organisations",
+      icon: Building2,
+    },
+    {
+      label: "Jobs",
+      value: totals.jobs,
+      detail: `${totals.published_jobs} published`,
+      icon: BriefcaseBusiness,
+    },
+    {
+      label: "Applications",
+      value: totals.applications,
+      detail: "Across all jobs",
+      icon: ClipboardList,
+    },
     { label: "Resumes", value: totals.resumes, detail: "Uploaded by students", icon: FileText },
-    { label: "Interview sessions", value: totals.interviews, detail: "AI practice sessions", icon: Video },
-    { label: "Active accounts", value: activeUsers.data?.total ?? "—", detail: `${inactiveUsers.data?.total ?? "—"} deactivated`, icon: UserCheck },
-    { label: "Published jobs", value: totals.published_jobs, detail: `${totals.jobs} total roles`, icon: ShieldCheck },
+    {
+      label: "Interview sessions",
+      value: totals.interviews,
+      detail: "AI practice sessions",
+      icon: Video,
+    },
+    {
+      label: "Active accounts",
+      value: activeUsers.data?.total ?? "â€”",
+      detail: `${inactiveUsers.data?.total ?? "â€”"} deactivated`,
+      icon: UserCheck,
+    },
+    {
+      label: "Published jobs",
+      value: totals.published_jobs,
+      detail: `${totals.jobs} total roles`,
+      icon: ShieldCheck,
+    },
   ];
 
   return (
@@ -108,7 +143,7 @@ export function AdminOverviewPage() {
         ))}
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid min-w-0 gap-6 xl:grid-cols-2">
         <Card>
           <CardHeader className="flex-row items-center justify-between space-y-0">
             <CardTitle>Application pipeline</CardTitle>
@@ -159,7 +194,10 @@ export function AdminOverviewPage() {
             <CardTitle>Application activity</CardTitle>
           </CardHeader>
           <CardContent>
-            <ActivityBars points={stats.application_timeline} label="Applications submitted by day" />
+            <ActivityBars
+              points={stats.application_timeline}
+              label="Applications submitted by day"
+            />
           </CardContent>
         </Card>
       </div>
@@ -187,10 +225,13 @@ export function AdminOverviewPage() {
           ) : (
             <div className="divide-y divide-border">
               {(auditQuery.data?.items ?? []).map((log) => (
-                <div key={log.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+                <div
+                  key={log.id}
+                  className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                >
                   <div className="min-w-0">
                     <p className="text-sm font-medium">{actionLabel(log.action)}</p>
-                    <p className="truncate text-xs text-muted-foreground">{auditSummary(log)}</p>
+                    <p className="break-words text-xs text-muted-foreground">{auditSummary(log)}</p>
                   </div>
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {formatDateTime(log.created_at)}

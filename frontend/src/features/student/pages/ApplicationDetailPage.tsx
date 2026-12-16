@@ -81,9 +81,7 @@ export function ApplicationDetailPage() {
               ? "This application does not exist or does not belong to your account."
               : error.message
           }
-          onRetry={
-            error.status === 404 ? undefined : () => void applicationQuery.refetch()
-          }
+          onRetry={error.status === 404 ? undefined : () => void applicationQuery.refetch()}
         />
       </div>
     );
@@ -146,7 +144,8 @@ export function ApplicationDetailPage() {
           </div>
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <CalendarClock className="h-3.5 w-3.5" aria-hidden />
-            Applied {formatDate(application.created_at)} · updated {formatDate(application.updated_at)}
+            Applied {formatDate(application.created_at)} · updated{" "}
+            {formatDate(application.updated_at)}
           </p>
         </CardContent>
       </Card>

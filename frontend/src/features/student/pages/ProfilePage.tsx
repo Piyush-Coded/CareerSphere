@@ -181,14 +181,23 @@ function EducationDialog({
           {serverError ? <Alert>{serverError}</Alert> : null}
           <div className="space-y-2">
             <Label htmlFor="institution">Institution</Label>
-            <Input id="institution" {...register("institution")} aria-invalid={Boolean(errors.institution)} />
+            <Input
+              id="institution"
+              {...register("institution")}
+              aria-invalid={Boolean(errors.institution)}
+            />
             {errors.institution ? (
               <p className="text-xs text-destructive">{errors.institution.message}</p>
             ) : null}
           </div>
           <div className="space-y-2">
             <Label htmlFor="degree">Degree</Label>
-            <Input id="degree" placeholder="BSc Computer Science" {...register("degree")} aria-invalid={Boolean(errors.degree)} />
+            <Input
+              id="degree"
+              placeholder="BSc Computer Science"
+              {...register("degree")}
+              aria-invalid={Boolean(errors.degree)}
+            />
             {errors.degree ? (
               <p className="text-xs text-destructive">{errors.degree.message}</p>
             ) : null}
@@ -347,7 +356,11 @@ function ExperienceDialog({
             </div>
             <div className="space-y-2">
               <Label htmlFor="experience_title">Title</Label>
-              <Input id="experience_title" {...register("title")} aria-invalid={Boolean(errors.title)} />
+              <Input
+                id="experience_title"
+                {...register("title")}
+                aria-invalid={Boolean(errors.title)}
+              />
               {errors.title ? (
                 <p className="text-xs text-destructive">{errors.title.message}</p>
               ) : null}
@@ -381,7 +394,11 @@ function ExperienceDialog({
             </div>
           </div>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="h-4 w-4 rounded border-input" {...register("is_current")} />
+            <input
+              type="checkbox"
+              className="h-4 w-4 rounded border-input"
+              {...register("is_current")}
+            />
             I currently work here
           </label>
           <div className="space-y-2">
@@ -402,7 +419,13 @@ function ExperienceDialog({
   );
 }
 
-function AddSkillDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+function AddSkillDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const invalidate = useInvalidateProfile();
   const [serverError, setServerError] = useState<string | null>(null);
   const {
@@ -475,7 +498,8 @@ function AddSkillDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
               >
                 {[1, 2, 3, 4, 5].map((level) => (
                   <option key={level} value={level}>
-                    {level} — {["Beginner", "Learning", "Comfortable", "Strong", "Expert"][level - 1]}
+                    {level} —{" "}
+                    {["Beginner", "Learning", "Comfortable", "Strong", "Expert"][level - 1]}
                   </option>
                 ))}
               </Select>
@@ -576,7 +600,8 @@ function EditSkillDialog({
               >
                 {[1, 2, 3, 4, 5].map((level) => (
                   <option key={level} value={level}>
-                    {level} — {["Beginner", "Learning", "Comfortable", "Strong", "Expert"][level - 1]}
+                    {level} —{" "}
+                    {["Beginner", "Learning", "Comfortable", "Strong", "Expert"][level - 1]}
                   </option>
                 ))}
               </Select>
@@ -690,17 +715,30 @@ function ProfileForm({ profile }: { profile: StudentProfile }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="current_title">Current title</Label>
-          <Input id="current_title" placeholder="Frontend Developer" {...register("current_title")} />
+          <Input
+            id="current_title"
+            placeholder="Frontend Developer"
+            {...register("current_title")}
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="headline">Headline</Label>
-          <Input id="headline" placeholder="CS student building accessible web apps" {...register("headline")} />
+          <Input
+            id="headline"
+            placeholder="CS student building accessible web apps"
+            {...register("headline")}
+          />
         </div>
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="bio">Bio</Label>
-        <Textarea id="bio" rows={4} placeholder="A short summary of your focus, strengths and goals." {...register("bio")} />
+        <Textarea
+          id="bio"
+          rows={4}
+          placeholder="A short summary of your focus, strengths and goals."
+          {...register("bio")}
+        />
         {errors.bio ? <p className="text-xs text-destructive">{errors.bio.message}</p> : null}
       </div>
 
@@ -733,21 +771,35 @@ function ProfileForm({ profile }: { profile: StudentProfile }) {
         </div>
         <div className="space-y-2">
           <Label htmlFor="education_level">Education level</Label>
-          <Input id="education_level" placeholder="BSc, MSc, Bootcamp" {...register("education_level")} />
+          <Input
+            id="education_level"
+            placeholder="BSc, MSc, Bootcamp"
+            {...register("education_level")}
+          />
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="linkedin_url">LinkedIn</Label>
-          <Input id="linkedin_url" placeholder="https://linkedin.com/in/you" {...register("linkedin_url")} aria-invalid={Boolean(errors.linkedin_url)} />
+          <Input
+            id="linkedin_url"
+            placeholder="https://linkedin.com/in/you"
+            {...register("linkedin_url")}
+            aria-invalid={Boolean(errors.linkedin_url)}
+          />
           {errors.linkedin_url ? (
             <p className="text-xs text-destructive">{errors.linkedin_url.message}</p>
           ) : null}
         </div>
         <div className="space-y-2">
           <Label htmlFor="github_url">GitHub</Label>
-          <Input id="github_url" placeholder="https://github.com/you" {...register("github_url")} aria-invalid={Boolean(errors.github_url)} />
+          <Input
+            id="github_url"
+            placeholder="https://github.com/you"
+            {...register("github_url")}
+            aria-invalid={Boolean(errors.github_url)}
+          />
           {errors.github_url ? (
             <p className="text-xs text-destructive">{errors.github_url.message}</p>
           ) : null}
@@ -756,7 +808,12 @@ function ProfileForm({ profile }: { profile: StudentProfile }) {
 
       <div className="space-y-2">
         <Label htmlFor="portfolio_url">Portfolio</Label>
-        <Input id="portfolio_url" placeholder="https://your-portfolio.dev" {...register("portfolio_url")} aria-invalid={Boolean(errors.portfolio_url)} />
+        <Input
+          id="portfolio_url"
+          placeholder="https://your-portfolio.dev"
+          {...register("portfolio_url")}
+          aria-invalid={Boolean(errors.portfolio_url)}
+        />
         {errors.portfolio_url ? (
           <p className="text-xs text-destructive">{errors.portfolio_url.message}</p>
         ) : null}
@@ -766,7 +823,9 @@ function ProfileForm({ profile }: { profile: StudentProfile }) {
         <Button type="submit" loading={mutation.isPending} disabled={!isDirty}>
           Save profile
         </Button>
-        {!isDirty ? <span className="text-xs text-muted-foreground">No unsaved changes</span> : null}
+        {!isDirty ? (
+          <span className="text-xs text-muted-foreground">No unsaved changes</span>
+        ) : null}
       </div>
     </form>
   );
@@ -775,11 +834,16 @@ function ProfileForm({ profile }: { profile: StudentProfile }) {
 export function ProfilePage() {
   const profileQuery = useQuery({ queryKey: studentKeys.profile, queryFn: profileApi.get });
 
-  const [educationDialog, setEducationDialog] = useState<{ open: boolean; item: Education | null }>({
-    open: false,
-    item: null,
-  });
-  const [experienceDialog, setExperienceDialog] = useState<{ open: boolean; item: Experience | null }>({
+  const [educationDialog, setEducationDialog] = useState<{ open: boolean; item: Education | null }>(
+    {
+      open: false,
+      item: null,
+    },
+  );
+  const [experienceDialog, setExperienceDialog] = useState<{
+    open: boolean;
+    item: Experience | null;
+  }>({
     open: false,
     item: null,
   });
@@ -905,7 +969,11 @@ export function ProfilePage() {
             <GraduationCap className="h-5 w-5 text-primary" aria-hidden />
             <CardTitle>Education</CardTitle>
           </div>
-          <Button size="sm" variant="outline" onClick={() => setEducationDialog({ open: true, item: null })}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setEducationDialog({ open: true, item: null })}
+          >
             <Plus className="h-4 w-4" aria-hidden /> Add
           </Button>
         </CardHeader>
@@ -913,12 +981,19 @@ export function ProfilePage() {
           {profile.education.length ? (
             <ul className="divide-y divide-border">
               {profile.education.map((item) => (
-                <li key={item.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between">
+                <li
+                  key={item.id}
+                  className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between"
+                >
                   <div className="min-w-0">
                     <p className="font-medium">{item.degree}</p>
                     <p className="text-sm text-muted-foreground">{item.institution}</p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {[item.field_of_study, item.start_year && `${item.start_year}–${item.end_year ?? "present"}`, item.grade]
+                      {[
+                        item.field_of_study,
+                        item.start_year && `${item.start_year}–${item.end_year ?? "present"}`,
+                        item.grade,
+                      ]
                         .filter(Boolean)
                         .join(" · ") || "No additional details"}
                     </p>
@@ -953,7 +1028,8 @@ export function ProfilePage() {
             </ul>
           ) : (
             <p className="py-4 text-sm text-muted-foreground">
-              No education added yet. Add a degree, bootcamp or programme to strengthen your profile.
+              No education added yet. Add a degree, bootcamp or programme to strengthen your
+              profile.
             </p>
           )}
         </CardContent>
@@ -965,7 +1041,11 @@ export function ProfilePage() {
             <BriefcaseBusiness className="h-5 w-5 text-primary" aria-hidden />
             <CardTitle>Experience</CardTitle>
           </div>
-          <Button size="sm" variant="outline" onClick={() => setExperienceDialog({ open: true, item: null })}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setExperienceDialog({ open: true, item: null })}
+          >
             <Plus className="h-4 w-4" aria-hidden /> Add
           </Button>
         </CardHeader>
@@ -973,15 +1053,21 @@ export function ProfilePage() {
           {profile.experience.length ? (
             <ul className="divide-y divide-border">
               {profile.experience.map((item) => (
-                <li key={item.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between">
+                <li
+                  key={item.id}
+                  className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between"
+                >
                   <div className="min-w-0">
                     <p className="font-medium">{item.title}</p>
                     <p className="text-sm text-muted-foreground">{item.company}</p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {formatDate(item.start_date)} – {item.is_current ? "Present" : formatDate(item.end_date)}
+                      {formatDate(item.start_date)} –{" "}
+                      {item.is_current ? "Present" : formatDate(item.end_date)}
                     </p>
                     {item.description ? (
-                      <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">{item.description}</p>
+                      <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">
+                        {item.description}
+                      </p>
                     ) : null}
                   </div>
                   <div className="flex shrink-0 gap-1">
@@ -1031,7 +1117,10 @@ export function ProfilePage() {
           {profile.skills.length ? (
             <ul className="grid gap-3 sm:grid-cols-2">
               {profile.skills.map((item) => (
-                <li key={item.skill.id} className="flex items-start justify-between gap-2 rounded-md border border-border p-3">
+                <li
+                  key={item.skill.id}
+                  className="flex items-start justify-between gap-2 rounded-md border border-border p-3"
+                >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{item.skill.name}</p>
                     <p className="text-xs text-muted-foreground">
@@ -1050,7 +1139,11 @@ export function ProfilePage() {
                     </Button>
                     <ConfirmDialog
                       trigger={
-                        <Button variant="ghost" size="icon" aria-label={`Delete ${item.skill.name}`}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Delete ${item.skill.name}`}
+                        >
                           <Trash2 className="h-3.5 w-3.5 text-destructive" aria-hidden />
                         </Button>
                       }
@@ -1075,12 +1168,16 @@ export function ProfilePage() {
       <EducationDialog
         education={educationDialog.item}
         open={educationDialog.open}
-        onOpenChange={(open) => setEducationDialog({ open, item: open ? educationDialog.item : null })}
+        onOpenChange={(open) =>
+          setEducationDialog({ open, item: open ? educationDialog.item : null })
+        }
       />
       <ExperienceDialog
         experience={experienceDialog.item}
         open={experienceDialog.open}
-        onOpenChange={(open) => setExperienceDialog({ open, item: open ? experienceDialog.item : null })}
+        onOpenChange={(open) =>
+          setExperienceDialog({ open, item: open ? experienceDialog.item : null })
+        }
       />
       <AddSkillDialog open={addSkillOpen} onOpenChange={setAddSkillOpen} />
       <EditSkillDialog

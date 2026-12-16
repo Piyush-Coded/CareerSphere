@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -47,13 +47,15 @@ export function AdminUserDetailPage() {
   });
   const applicationsQuery = useQuery({
     queryKey: adminKeys.applications(
-      user?.role === "recruiter" ? { recruiter_id: user.id, size: 20 } : { student_id: user?.id, size: 20 }
+      user?.role === "recruiter"
+        ? { recruiter_id: user.id, size: 20 }
+        : { student_id: user?.id, size: 20 },
     ),
     queryFn: () =>
       adminApi.applications(
         user?.role === "recruiter"
           ? { recruiter_id: user!.id, size: 20 }
-          : { student_id: user!.id, size: 20 }
+          : { student_id: user!.id, size: 20 },
       ),
     enabled: Boolean(user && user.role !== "admin"),
   });
@@ -112,7 +114,7 @@ export function AdminUserDetailPage() {
     <div className="space-y-6">
       <PageHeader
         title={user.full_name}
-        description={`${roleLabel(user.role)} account · joined ${formatDate(user.created_at)}`}
+        description={`${roleLabel(user.role)} account Â· joined ${formatDate(user.created_at)}`}
         actions={
           <Button asChild variant="outline">
             <Link to="/admin/users">
@@ -154,9 +156,7 @@ export function AdminUserDetailPage() {
                   <p className="inline-flex items-center gap-1.5 font-medium">
                     <Mail className="h-4 w-4 text-muted-foreground" aria-hidden /> {user.email}
                   </p>
-                  <p className="text-muted-foreground">
-                    Created {formatDateTime(user.created_at)}
-                  </p>
+                  <p className="text-muted-foreground">Created {formatDateTime(user.created_at)}</p>
                   <p className="text-muted-foreground">
                     {user.last_login_at
                       ? `Last login ${formatDateTime(user.last_login_at)}`
@@ -226,10 +226,10 @@ export function AdminUserDetailPage() {
                           {profile.experience.map((item) => (
                             <li key={item.id} className="text-sm">
                               <p className="font-medium">
-                                {item.title} · {item.company}
+                                {item.title} Â· {item.company}
                               </p>
                               <p className="text-xs text-muted-foreground">
-                                {formatDate(item.start_date)} –{" "}
+                                {formatDate(item.start_date)} â€“{" "}
                                 {item.is_current ? "Present" : formatDate(item.end_date)}
                               </p>
                             </li>
@@ -249,8 +249,8 @@ export function AdminUserDetailPage() {
                               <p className="font-medium">{item.institution}</p>
                               <p className="text-xs text-muted-foreground">
                                 {item.degree}
-                                {item.field_of_study ? ` · ${item.field_of_study}` : ""} ·{" "}
-                                {item.start_year ?? "?"}–{item.end_year ?? "present"}
+                                {item.field_of_study ? ` Â· ${item.field_of_study}` : ""} Â·{" "}
+                                {item.start_year ?? "?"}â€“{item.end_year ?? "present"}
                               </p>
                             </li>
                           ))}
@@ -289,7 +289,7 @@ export function AdminUserDetailPage() {
                           <p className="mt-1 text-xs text-muted-foreground">
                             {[company.industry, company.company_size, company.location]
                               .filter(Boolean)
-                              .join(" · ") || "No company details"}
+                              .join(" Â· ") || "No company details"}
                           </p>
                         </div>
                       ))}
@@ -323,7 +323,7 @@ export function AdminUserDetailPage() {
                               {job.title}
                             </Link>
                             <p className="text-xs text-muted-foreground">
-                              {job.company.name} · {job.application_count ?? 0} application
+                              {job.company.name} Â· {job.application_count ?? 0} application
                               {(job.application_count ?? 0) === 1 ? "" : "s"}
                             </p>
                           </div>
@@ -364,11 +364,10 @@ export function AdminUserDetailPage() {
                             to={`/admin/applications/${application.id}`}
                             className="text-sm font-medium hover:underline"
                           >
-                            {application.job.title} · {application.job.company_name}
+                            {application.job.title} Â· {application.job.company_name}
                           </Link>
                           <p className="text-xs text-muted-foreground">
-                            {application.student.full_name} ·{" "}
-                            {formatDate(application.updated_at)}
+                            {application.student.full_name} Â· {formatDate(application.updated_at)}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
@@ -401,7 +400,10 @@ export function AdminUserDetailPage() {
               ) : user.is_active ? (
                 <ConfirmDialog
                   trigger={
-                    <Button variant="outline" className="w-full text-destructive hover:text-destructive">
+                    <Button
+                      variant="outline"
+                      className="w-full text-destructive hover:text-destructive"
+                    >
                       <UserRoundX className="h-4 w-4" aria-hidden /> Deactivate account
                     </Button>
                   }
@@ -421,7 +423,8 @@ export function AdminUserDetailPage() {
                 </Button>
               )}
               <p className="text-xs text-muted-foreground">
-                Deactivation is recorded in the audit log and the user receives a system notification.
+                Deactivation is recorded in the audit log and the user receives a system
+                notification.
               </p>
             </CardContent>
           </Card>
@@ -487,7 +490,7 @@ export function AdminUserDetailPage() {
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Profile completeness</span>
                   <span className="font-medium">
-                    {profile ? `${profile.profile_completeness}%` : "—"}
+                    {profile ? `${profile.profile_completeness}%` : "â€”"}
                   </span>
                 </div>
               </CardContent>

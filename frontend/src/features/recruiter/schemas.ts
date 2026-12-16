@@ -33,10 +33,7 @@ export type AccountValues = z.infer<typeof accountSchema>;
 
 const optionalMoney = z.preprocess(
   (value) => (value === "" || value === null || value === undefined ? "" : value),
-  z.union([
-    z.literal(""),
-    z.coerce.number().int().min(0, "Cannot be negative").max(100_000_000),
-  ]),
+  z.union([z.literal(""), z.coerce.number().int().min(0, "Cannot be negative").max(100_000_000)]),
 );
 
 export const jobSchema = z
@@ -52,13 +49,7 @@ export const jobSchema = z
     requirements: z.string().max(10000, "Too long"),
     location: z.string().max(160, "Too long"),
     is_remote: z.boolean(),
-    employment_type: z.enum([
-      "full_time",
-      "part_time",
-      "contract",
-      "internship",
-      "temporary",
-    ]),
+    employment_type: z.enum(["full_time", "part_time", "contract", "internship", "temporary"]),
     experience_level: z.enum(["intern", "entry", "mid", "senior", "lead"]),
     salary_min: optionalMoney,
     salary_max: optionalMoney,
@@ -80,8 +71,7 @@ export const jobSchema = z
     { message: "Maximum salary cannot be lower than the minimum", path: ["salary_max"] },
   )
   .refine(
-    (values) =>
-      values.expires_at === "" || new Date(values.expires_at).getTime() > Date.now(),
+    (values) => values.expires_at === "" || new Date(values.expires_at).getTime() > Date.now(),
     { message: "Expiry must be in the future", path: ["expires_at"] },
   );
 

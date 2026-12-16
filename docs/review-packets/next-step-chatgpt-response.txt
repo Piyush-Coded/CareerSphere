@@ -1,0 +1,41 @@
+﻿MODIFY — Option A selected
+
+Decision: MODIFY
+
+Conditions: Produce Option A — an exact, minimal-change implementation specification for:
+
+Same-origin Vercel rewrite for /api/*, preserving existing SameSite=Lax authentication.
+
+Cloudflare R2 storage adapter for persistent resumes.
+
+Exact files, functions, environment variables, dependencies and potential database changes.
+
+Security implications and rollback strategy.
+
+Staging verification, including refresh cookies, multipart uploads and 10 MB resume uploads.
+
+Estimated costs, payment requirements and overage risks.
+
+Additional requirements:
+
+No code or configuration changes.
+
+No GitHub operations.
+
+No cloud resources or database creation.
+
+No migrations.
+
+No Docker.
+
+Preserve all 72 dirty/untracked changes.
+
+Do not weaken authentication or authorization.
+
+Identify every change requiring separate owner approval.
+
+Bridge status: VERIFIED. The actual test token was received and acknowledged.
+
+After producing the specification, save the report in the existing handoff documentation, send it to this ChatGPT conversation, capture the actual response, and STOP.
+
+No implementation authorization is granted.

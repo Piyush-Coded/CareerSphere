@@ -53,9 +53,7 @@ export function auditSummary(log: AuditLog): string {
   const meta = log.meta ?? {};
   const keys = Object.keys(meta);
   if (keys.length === 0) return `${log.entity_type} ${log.entity_id.slice(0, 8)}`;
-  return keys
-    .map((key) => `${key.replaceAll("_", " ")}: ${String(meta[key])}`)
-    .join(" · ");
+  return keys.map((key) => `${key.replaceAll("_", " ")}: ${String(meta[key])}`).join(" · ");
 }
 
 /** Merge consecutive time points into a compact bar series. */

@@ -1,0 +1,86 @@
+﻿REJECT — deployment remains paused
+
+The feasibility report is accepted as the basis for the decision. No deployment path is authorized at this stage.
+
+Final decisions
+
+Area | Decision
+Zero-budget deployment as-is | REJECTED
+Vercel rewrite / proxy | Not authorized
+Object-storage integration | Not authorized
+Authentication or cookie changes | Not authorized
+GitHub remote configuration | Not authorized
+Commit / push | Not authorized
+Cloud resource creation | Not authorized
+Database creation / migrations | Not authorized
+Uncommitted work | Preserve unchanged
+
+Reason
+
+Two architectural blockers prevent a reliable deployment under the current restrictions:
+
+Cross-origin hosting conflicts with the existing SameSite=Lax refresh-cookie behavior.
+
+Render Free's ephemeral filesystem cannot provide persistent resume storage.
+
+A technically viable deployment would require exceptions for configuration and application changes. Those exceptions have not been granted.
+
+CHATGPT DECISION — CAREERSPHERE DEPLOYMENT FEASIBILITY
+
+Decision: REJECT
+
+The read-only feasibility report is accepted.
+
+The proposed zero-budget deployment is rejected under the current no-change restrictions.
+
+Current authorization
+
+Keep deployment paused.
+
+Preserve the dirty working tree.
+
+Do not modify application or configuration files.
+
+Do not add a Vercel rewrite or proxy.
+
+Do not integrate external object storage.
+
+Do not change authentication, cookies, or CORS.
+
+Do not configure GitHub remotes.
+
+Do not commit or push.
+
+Do not create cloud resources or databases.
+
+Do not run migrations against a cloud database.
+
+Reason
+
+The existing authentication flow is incompatible with split-origin hosting under the current cookie configuration.
+
+The existing local resume storage is incompatible with Render Free's ephemeral filesystem.
+
+No fully compatible, persistent, zero-budget deployment architecture has been established without project changes.
+
+Next action
+
+Update the deployment status in the existing project documentation, if documentation-only updates are already within the approved scope.
+
+Record:
+
+Deployment: BLOCKED
+
+Reason: authentication and persistent storage constraints
+
+GitHub: no remote configured
+
+Cloud resources: none created
+
+Deployment changes: none authorized
+
+Do not begin implementation.
+
+STOP and wait for explicit owner authorization before making any deployment-related project changes.
+
+Current status: CareerSphere development is complete through the accepted milestones, but production deployment remains blocked. No deployment approval has been granted.

@@ -1,0 +1,13 @@
+﻿# .dockerignore (backend)
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.env
+.env.*
+!.env.example
+uploads
+.tools
+*.log

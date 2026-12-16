@@ -46,8 +46,7 @@ export const educationSchema = z
     description: z.string().max(2000, "Description is too long"),
   })
   .refine(
-    (values) =>
-      !values.start_year || !values.end_year || values.end_year >= values.start_year,
+    (values) => !values.start_year || !values.end_year || values.end_year >= values.start_year,
     { message: "End year cannot be earlier than start year", path: ["end_year"] },
   );
 

@@ -1,0 +1,39 @@
+﻿CAREERSPHERE RC1 — Phase 7 completion report (feature-frozen). Requesting ChatGPT review decision.
+
+Status
+- Branch/commit: main @ e148c81
+- Working tree: DIRTY (pre-existing uncommitted M6/release-readiness work + this Phase 7 config/doc pass). No commit/push.
+- Docker runtime: NOT AVAILABLE locally (docker not recognized). No runtime compose smoke executed.
+
+Phase 7 implemented (minimal, config/docs only; no backend/frontend/security-mechanism code changes)
+1) docker-compose.yml: converted to LOCAL/DEMO HTTP profile (clearly labeled NOT production TLS).
+   - ENVIRONMENT=development, COOKIE_SECURE=false (passes backend config validation for localhost HTTP).
+   - SECRET_KEY now REQUIRED via env (${SECRET_KEY:?...}) — removed insecure placeholder default.
+   - CORS_ORIGINS/FRONTEND_URL=http://localhost:5173; ports 5173(frontend nginx)->80, 8000 backend, 5432 db.
+   - Kept migrations-on-start (lembic upgrade head && uvicorn), DB/uploads volumes, nginx /api proxy to backend:8000.
+   - Added backend healthcheck (/api/v1/health) and frontend depends_on backend healthy.
+2) docker-compose.prod.yml: added PRODUCTION TEMPLATE (separate file).
+   - Requires operator-supplied SECRET_KEY/DB/CORS/FRONTEND_URL envs (no placeholders).
+   - ENVIRONMENT=production, COOKIE_SECURE=true, ENABLE_DOCS=false, restart policies, healthchecks, persistent volumes. HTTPS/reverse-proxy expected.
+3) docs/DEPLOYMENT.md + README.md: documented local-demo vs production split, required envs, HTTPS/cookie/CORS/secret rules, and smoke checklist. Noted Docker runtime not verified here.
+4) docs/PROJECT_PROGRESS.md: added progress dashboard.
+
+Verification (actual)
+- Static Settings validation (backend venv python): PASS
+  - local profile: local_profile_ok development False ['http://localhost:5173']
+  - prod template sample: prod_template_ok production True ['https://app.example.com']
+- docker compose config: NOT RUN (Docker unavailable)
+- No backend/frontend code changed; prior verified baseline remains: pytest 203 passed, ruff pass, frontend typecheck/lint(warn2)/test32/build/playwright31/format pass.
+
+Risks / blockers
+- Docker runtime unavailable here => Phase 8 blocked locally (needs Docker-capable machine).
+- Previous browser send attempt was unconfirmed; this is a fresh send.
+- Dirty working tree contains unrelated pre-existing M6 changes.
+
+Questions for ChatGPT
+1) Confirm Phase 7 ACCEPTED as-is, or give MODIFY instructions (exact changes).
+2) For Phase 8 on a Docker-capable machine, do you require runtime logs/screens/smoke evidence before Phase 9 planning?
+3) Confirm Phase 10 ₹0 stack preference: Cloudflare Pages + Render + Neon + which free persistent object storage for resumes?
+
+Required decision (reply with ONE): APPROVE / MODIFY / REJECT / INVESTIGATE
+(If MODIFY, list required changes + acceptance criteria. No scope expansion.)

@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   MessageSquareText,
   ScrollText,
+  Sparkles,
   UserRound,
   Users,
 } from "lucide-react";
@@ -25,6 +26,7 @@ export interface NavItem {
 export const navByRole: Record<UserRole, NavItem[]> = {
   student: [
     { to: "/student", label: "Dashboard", icon: LayoutDashboard, end: true },
+    { to: "/student/recommendations", label: "Recommended", icon: Sparkles },
     { to: "/student/jobs", label: "Find jobs", icon: BriefcaseBusiness },
     { to: "/student/applications", label: "Applications", icon: ClipboardList },
     { to: "/student/interviews", label: "Interview practice", icon: MessageSquareText },

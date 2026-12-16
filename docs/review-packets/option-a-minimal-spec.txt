@@ -1,0 +1,78 @@
+﻿# OPTION A — EXACT MINIMAL-CHANGE IMPLEMENTATION SPECIFICATION (NOT IMPLEMENTED)
+
+## Scope boundary
+- Purpose: deployment-only enablers for cloud-first RC1: (1) same-origin Vercel rewrite for /api/*, (2) Cloudflare R2 resume storage adapter.
+- No features/UI/API contract/auth/security-model changes. No DB schema change proposed (current `Resume.file_path` can hold object key). No Docker. No cloud resources/GitHub ops/migrations performed.
+
+## Verified current touchpoints
+- Frontend API base: `frontend/src/lib/api/client.ts` — `BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api/v1"`, `withCredentials: true`; refresh uses axios with `X-Requested-With`.
+- Backend auth: `backend/app/api/routes/auth.py` — refresh cookie `HttpOnly`, `SameSite="lax"` hardcoded, `secure=settings.cookie_secure`, path `/api/v1/auth`.
+- Backend settings: `backend/app/core/config.py` — `upload_dir`, `max_upload_mb` default 5 (range 1-20), prod requires `COOKIE_SECURE=true` + no wildcard CORS; secret-key placeholder rejection.
+- Resume endpoints/storage: `backend/app/api/routes/resumes.py` — writes via `target.open("wb")`, reads via `_resolved_path()`/`FileResponse`, deletes via `path.unlink()`; `file_path="resumes/<uuid><ext>"`; access control helpers `_owned_resume()` and `_can_access()` must remain unchanged.
+
+## Proposed exact changes (each requires separate owner approval)
+
+### A1. Same-origin Vercel rewrite (project config)
+- File: `frontend/vercel.json` (new).
+- Content shape: `$schema: https://openapi.vercel.sh/vercel.json`; `rewrites: [{ source: "/api/:path*", destination: "https://<RENDER_BACKEND_HOST>/api/:path*" }]`.
+- Vercel dashboard env: `VITE_API_BASE_URL=/api/v1` (or leave default). No source change needed if default remains `/api/v1`.
+- Backend dashboard env: `ENVIRONMENT=production`, `COOKIE_SECURE=true`, `CORS_ORIGINS=https://<VERCEL_HOST>`, `FRONTEND_URL=https://<VERCEL_HOST>`, `SECRET_KEY=<strong random>`, `DATABASE_URL=<Neon URL>`.
+- Security: preserves existing SameSite=Lax cookie as first-party; no SameSite=None; no CORS wildcard. Auth logic unchanged.
+- Risks/verification: confirm Set-Cookie forwarding, Authorization/Cookie/X-Requested-With/Content-Type header forwarding, multipart form body, 5MB default / 10MB staging case, SPA routes unaffected. If Vercel rewrite body limits block 10MB, keep MAX_UPLOAD_MB default (5) and document 10MB unsupported, or update env `MAX_UPLOAD_MB=10` only with explicit approval.
+
+### A2. Cloudflare R2 storage adapter (backend code/dependency)
+- New file: `backend/app/services/storage.py`.
+  - Interface: `put(key: str, data: bytes | BinaryIO, content_type: str) -> None`, `get(key: str) -> bytes | BinaryIO`, `delete(key: str) -> None`, `exists(key: str) -> bool`.
+  - Implementations: `LocalStorage` (existing behavior) and `R2Storage` (S3-compatible API via boto3 client, private bucket, no public URL).
+  - Factory from settings: `STORAGE_BACKEND=local|r2`; R2 requires `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`; optional `R2_ENDPOINT_URL` derived as `https://<account>.r2.cloudflarestorage.com`.
+- Modify `backend/app/core/config.py`: add fields `storage_backend: Literal["local","r2"]="local"`, `r2_*` fields above. No change to auth/cookie/CORS/max-upload validators.
+- Modify `backend/app/api/routes/resumes.py`:
+  - Replace direct disk write in `upload_resume()` with storage abstraction while keeping streaming/size/header/parse validation. Important: parsing needs a file-like/path; implement parsing from in-memory bytes via a temp file or parser-compatible BytesIO adapter (must verify `extract_text()` input type).
+  - Keep `resume.file_path = "resumes/<stored_name>"` unchanged as object key; no schema change.
+  - Replace `_resolved_path()` usage in `download_resume`, `reparse_resume`, `delete_resume` with storage `get/delete` while preserving `_can_access()` / `_owned_resume()` checks. For download, return `Response(content=..., media_type=..., headers={"Content-Disposition": ...})` or StreamingResponse from object stream; do not expose public bucket URLs.
+- Modify `backend/requirements.txt`: add `boto3>=1.34,<2` (or newest compatible S3 client). Locking: no lock file currently used; provider installs requirements on build.
+- Optional test updates: add unit tests mocking storage adapter and authz helpers; no existing test behavior changed.
+
+### A3. DB / migrations
+- No schema change required if `file_path` remains object key (`resumes/<uuid><ext>`). No Alembic migration proposed.
+- If owner later asks for explicit storage-key column, that is a separate schema migration approval.
+
+## Security implications
+- Private R2 bucket; backend-only access with scoped API token; no public object URLs; preserve existing role checks (`_can_access`).
+- Keep `SameSite=Lax`, `HttpOnly`, `Secure=true`, explicit CORS, `X-Requested-With` refresh check unchanged.
+- Secrets only in Render/Vercel/Cloudflare dashboards; never in repo/docs/chat/logs.
+
+## Rollback strategy
+- Config-only rollback: remove/keep-disabled `frontend/vercel.json` rewrite; revert `STORAGE_BACKEND=local` and env vars in dashboard (no code rollback needed if adapter retained).
+- Code rollback (if approved changes applied): revert only the exact listed files (`config.py`, `resumes.py`, `requirements.txt`, new `storage.py`) via normal git checkout of those files; preserve unrelated dirty files.
+- Data rollback: local files remain in `uploads/` for dev; R2 objects remain until explicitly deleted (no destructive delete in rollback). Existing resume records remain valid because key format unchanged.
+
+## Staging verification checklist (remote only)
+1. Vercel build green; Render build/start green; health endpoint 200.
+2. Same-origin: browser Network on Vercel URL shows `/api/v1/*` calls succeed without cross-site preflight for refresh.
+3. Auth: register/login/refresh/logout; confirm Set-Cookie has `HttpOnly; Secure; SameSite=Lax; Path=/api/v1/auth`.
+4. Headers/multipart: upload PDF/DOCX/TXT/MD via UI; check `Content-Type` multipart boundary, Authorization, and `X-Requested-With` reach backend logs if needed.
+5. 5MB default upload passes; 10MB case tested (expected to pass only if MAX_UPLOAD_MB=10 env approved and proxy permits).
+6. Download returns original bytes and filename; admin and recruiter access still restricted by `_can_access`.
+7. Restart backend; previously uploaded resume downloads successfully (proves R2 persistence).
+8. Delete removes object from R2 and DB record; no orphan leak.
+9. Collect logs/evidence from Vercel/Render/Neon/R2 dashboards, redacted.
+
+## Costs / payment / overage risks
+- Vercel: Hobby $0 but public/commercial CareerSphere likely ToS-ineligible; Pro from $20/mo+usage (paid). If public launch is commercial, budget required.
+- Render Free: $0; sleeps after 15m idle, 750 instance-hours/mo, ephemeral FS. Payment not required for Free signup per docs checked; limits can suspend service.
+- Neon Free: $0, no card; 1GB/project (20GB account total), 100 CU-hrs/project/mo, 5GB egress/project; overage suspends compute.
+- Cloudflare R2 Standard: free 10GB-month storage + 1M Class A + 10M Class B ops/mo + free egress; **payment method required** to enable R2; overages billed (storage $0.015/GB-mo now, $0.0185 from Jan 1 2027; Class A $4.50/M; Class B $0.36/M), rounded up. No custom domain purchased.
+
+## Changes requiring separate owner approval
+1. Add `frontend/vercel.json`.
+2. Add backend storage adapter code + `boto3` dependency + config fields.
+3. Any DB schema/migration (currently none proposed).
+4. Any MAX_UPLOAD_MB change above default 5.
+5. GitHub remote/commit/push and exact dirty-file curation.
+6. Cloud account/resource creation (Vercel/Render/Neon/R2) and manual dashboard secrets.
+7. Vercel plan/use decision (Hobby eligibility vs paid plan).
+8. R2 payment method acceptance and quota/overage monitoring.
+
+## Status
+- Specification only. No files changed except handoff documentation. No implementation authorization granted.

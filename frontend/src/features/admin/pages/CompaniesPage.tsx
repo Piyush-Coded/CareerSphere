@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, Building2, Search, ShieldOff, X } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -163,7 +163,7 @@ export function AdminCompaniesPage() {
             {companies.map((company) => (
               <Card key={company.id}>
                 <CardContent className="flex h-full flex-col gap-4 p-5">
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex min-w-0 items-start gap-3">
                       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                         <Building2 className="h-5 w-5" aria-hidden />
@@ -172,7 +172,7 @@ export function AdminCompaniesPage() {
                         <p className="truncate text-base font-semibold tracking-tight">
                           {company.name}
                         </p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="break-words text-xs text-muted-foreground">
                           {company.owner_name ? `Owned by ${company.owner_name}` : company.slug}
                         </p>
                       </div>
@@ -189,15 +189,15 @@ export function AdminCompaniesPage() {
                   <dl className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
                     <div>
                       <dt className="font-medium text-foreground">Industry</dt>
-                      <dd>{company.industry || "—"}</dd>
+                      <dd>{company.industry || "â€”"}</dd>
                     </div>
                     <div>
                       <dt className="font-medium text-foreground">Size</dt>
-                      <dd>{company.company_size || "—"}</dd>
+                      <dd>{company.company_size || "â€”"}</dd>
                     </div>
                     <div>
                       <dt className="font-medium text-foreground">Location</dt>
-                      <dd>{company.location || "—"}</dd>
+                      <dd>{company.location || "â€”"}</dd>
                     </div>
                     <div>
                       <dt className="font-medium text-foreground">Created</dt>

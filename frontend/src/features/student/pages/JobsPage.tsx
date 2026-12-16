@@ -53,9 +53,7 @@ export function JobsPage() {
   }, [applied, page]);
 
   const jobsQuery = useQuery({
-    queryKey: savedOnly
-      ? studentKeys.savedJobs(page, PAGE_SIZE)
-      : studentKeys.jobs(filters),
+    queryKey: savedOnly ? studentKeys.savedJobs(page, PAGE_SIZE) : studentKeys.jobs(filters),
     queryFn: () => (savedOnly ? jobsApi.saved(page, PAGE_SIZE) : jobsApi.list(filters)),
   });
 
@@ -65,7 +63,8 @@ export function JobsPage() {
   });
 
   const saveMutation = useMutation({
-    mutationFn: ({ job }: { job: Job }) => (job.is_saved ? jobsApi.unsave(job.id) : jobsApi.save(job.id)),
+    mutationFn: ({ job }: { job: Job }) =>
+      job.is_saved ? jobsApi.unsave(job.id) : jobsApi.save(job.id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["student", "jobs"] });
       void queryClient.invalidateQueries({ queryKey: studentKeys.analytics });
@@ -157,7 +156,10 @@ export function JobsPage() {
             <div className="space-y-2 lg:col-span-4">
               <Label htmlFor="job-q">Keywords</Label>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden
+                />
                 <Input
                   id="job-q"
                   className="pl-9"
@@ -282,7 +284,9 @@ export function JobsPage() {
                     key={job.id}
                     job={job}
                     onToggleSave={(item) => saveMutation.mutate({ job: item })}
-                    savePending={saveMutation.isPending && saveMutation.variables?.job.id === job.id}
+                    savePending={
+                      saveMutation.isPending && saveMutation.variables?.job.id === job.id
+                    }
                   />
                 ))}
               </div>
@@ -323,7 +327,9 @@ export function JobsPage() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">{item.job.title}</p>
-                        <p className="truncate text-xs text-muted-foreground">{item.job.company.name}</p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {item.job.company.name}
+                        </p>
                       </div>
                       <Badge variant="success">{Math.round(item.score)}</Badge>
                     </div>

@@ -1,0 +1,25 @@
+﻿CAREERSPHERE HANDOFF (automated bridge, verified). Feature-frozen RC1. No app/config code changes made.
+
+State
+- branch/commit: main @ e148c81
+- working tree: DIRTY (72 changed/untracked; pre-existing M6 + Phase 7/bridge/doc files). Preserved; no commit/push/remote.
+- Bridge: VERIFIED end-to-end (token CS-BRIDGE-TEST-20261215-211231 acked/captured).
+
+Completed (read-only/docs only)
+- Confirmed ChatGPT bridge works (real send+capture+verbatim record).
+- Updated docs/AI_HANDOFF.md, docs/PROJECT_PROGRESS.md, docs/REVIEW_LOG.md with bridge evidence and current gates.
+- No Docker run. No cloud resources. No app code/config changes.
+
+Current blockers / gates (owner authorization required before action)
+- Vercel Hobby likely not eligible for public/commercial CareerSphere (ToS personal/non-commercial).
+- Same-origin Vercel rewrite needed for SameSite=Lax refresh-cookie compatibility (requires adding frontend/vercel.json) + staging verification for Set-Cookie/multipart/10MB.
+- Persistent resume storage needs backend storage integration code/dependency (+ possible migration); Render FS ephemeral. R2 requires payment method/overage risk; Supabase Free pauses after 1-week inactivity.
+- No GitHub remote; dirty worktree needs curated sync decision.
+
+Requested ChatGPT decision (reply with ONE: APPROVE / MODIFY / REJECT / INVESTIGATE)
+Which next read-only deliverable should OpenCode produce now (no implementation)?
+Option A: exact minimal-change implementation spec (files/lines/env) for same-origin Vercel rewrite + Cloudflare R2 storage adapter, for owner approval.
+Option B: curated GitHub sync plan (which dirty files to include/exclude for deploy baseline) with no git commands executed.
+Option C: pause; no further planning.
+
+Constraints: no code/config edits, no cloud resources, no DB/migrations, no GitHub remote/commit/push, no auth/security weakening. Reply must include Decision and Conditions.

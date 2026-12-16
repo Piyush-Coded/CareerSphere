@@ -1,0 +1,150 @@
+ChatGPT said:
+CareerSphere A2 — Review Decision
+APPROVE — Key-hardening correction
+
+A2 overall status: CONDITIONAL — Not finally accepted.
+
+The reported correction addresses the previously identified defense-in-depth gap. The implementation approach is consistent with the existing A2 architecture and does not require changes to authentication, authorization, database schema, or the storage model.
+
+1. Review findings
+
+Requirement
+
+	
+
+Assessment
+
+
+
+Centralized validate_resume_key()
+
+	
+
+PASS — Reported
+
+
+
+Restricts keys to resumes/
+
+	
+
+PASS — Reported
+
+
+
+Rejects traversal and malformed paths
+
+	
+
+PASS — Reported
+
+
+
+Validates operations across local and R2 backends
+
+	
+
+PASS — Reported
+
+
+
+Preserves UUID-generated keys
+
+	
+
+PASS — Reported
+
+
+
+12 additional tests
+
+	
+
+PASS — Reported
+
+
+
+Ruff, compileall, collection, diff checks
+
+	
+
+PASS — Reported
+
+
+
+PostgreSQL-backed integration tests
+
+	
+
+BLOCKED
+
+
+
+Real R2 integration
+
+	
+
+NOT TESTED
+
+The reported 19 passing dependency-free tests provide useful evidence. However, they do not establish that PostgreSQL transaction and compensation behavior works correctly.
+
+Review limitation: This decision evaluates the supplied implementation and verification report, not an independently inspected source diff.
+
+2. Remaining acceptance conditions
+
+Only one mandatory acceptance condition remains for A2:
+
+PostgreSQL-backed verification must pass.
+
+Required test command:
+
+Bash
+pytest tests/test_resume_storage.py tests/test_resumes.py -q
+
+The test environment must:
+
+Use a temporary, isolated PostgreSQL instance.
+
+Use a dedicated temporary test database.
+
+Avoid Docker, SQLite substitution, cloud databases, and production databases.
+
+Stop PostgreSQL and remove its temporary data after testing.
+
+Preserve the existing working tree and all unrelated changes.
+
+R2 remains mock-tested. Real R2 integration is not required for local A2 acceptance, because no cloud credentials or bucket have been authorized.
+
+3. Next OpenCode instruction
+
+Writing
+
+CAREERSPHERE — A2 REVIEW DECISION: APPROVE KEY HARDENING
+
+ChatGPT decision: APPROVE the reported key-hardening correction.
+
+A2 overall status remains CONDITIONAL pending PostgreSQL-backed integration tests.
+
+Next actions:
+
+Preserve the current key-hardening implementation and all existing project changes.
+
+Do not modify unrelated files or expand the A2 scope.
+
+Investigate the temporary portable PostgreSQL testing approach.
+
+Do not download, install, extract, or execute PostgreSQL binaries until separate owner authorization is received.
+
+Do not create cloud resources, R2 buckets, payment methods, GitHub remotes, commits, or pushes.
+
+Do not implement A1 or modify deployment configuration.
+
+Once PostgreSQL testing is authorized and completed, run the required storage and resume test suites.
+
+Report exact test results, including failures and skipped tests.
+
+Final A2 acceptance is not granted yet. Do not represent A2 as fully accepted or proceed to A1.
+
+Final status: Key-hardening correction approved. A2 remains conditional until PostgreSQL-backed tests pass.
+
+ChatGPT can make mistakes. Check important info.

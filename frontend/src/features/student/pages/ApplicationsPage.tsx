@@ -100,7 +100,11 @@ export function ApplicationsPage() {
       ) : applications.length === 0 ? (
         <EmptyState
           icon={ClipboardList}
-          title={status === "all" ? "No applications yet" : `No ${formatStatus(status).toLowerCase()} applications`}
+          title={
+            status === "all"
+              ? "No applications yet"
+              : `No ${formatStatus(status).toLowerCase()} applications`
+          }
           description={
             status === "all"
               ? "Browse published roles and submit your first application with a resume."

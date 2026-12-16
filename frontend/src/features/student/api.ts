@@ -41,7 +41,8 @@ export const studentKeys = {
   job: (jobId: string) => ["student", "jobs", "detail", jobId] as const,
   applications: (status: ApplicationStatus | "all", page: number, size: number) =>
     ["student", "applications", status, page, size] as const,
-  application: (applicationId: string) => ["student", "applications", "detail", applicationId] as const,
+  application: (applicationId: string) =>
+    ["student", "applications", "detail", applicationId] as const,
   interviews: (page: number, size: number) => ["student", "interviews", page, size] as const,
   interview: (sessionId: string) => ["student", "interviews", "detail", sessionId] as const,
   notifications: (unreadOnly: boolean, page: number, size: number) =>
@@ -256,7 +257,10 @@ export const interviewsApi = {
     return data;
   },
 
-  async submitAnswer(id: string, payload: { question_id: number; answer: string }): Promise<Interview> {
+  async submitAnswer(
+    id: string,
+    payload: { question_id: number; answer: string },
+  ): Promise<Interview> {
     const { data } = await api.post<Interview>(`/interviews/${id}/answers`, payload);
     return data;
   },
