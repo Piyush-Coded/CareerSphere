@@ -40,7 +40,9 @@ Thumbs.db
 
 # Local backups/temp artifacts
 backups/
+.tmp/
 .tmp_*/
 .tmp_phase7.b64
 verification_resume.txt
-
+*.local.json
+CareerSphere_Learning_Handbook.pdf
