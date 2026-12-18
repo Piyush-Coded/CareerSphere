@@ -40,3 +40,32 @@
 - ChatGPT final A2 decision: **APPROVE — A2 FINAL ACCEPTANCE**. PostgreSQL-backed verification accepted; real R2 integration remains untested and needs future authorized cloud staging.
 - A2 final status: ACCEPTED. A1, cloud resources, GitHub, commit/push, staging and production remain unauthorized.
 - Next owner task: choose hosting architecture and budget from `docs/review-packets/hosting-decision-report.txt`.
+
+## 2026-12-16 — UAT blocker resolution preparation (no deploy)
+- Reviewed live student UAT blocker evidence: Vercel SPA deep routes (/login,/register,/features,/jobs) and /api/v1/* returned Vercel 404 because rontend/vercel.json is present locally but untracked/not deployed.
+- Verified local rontend/vercel.json content is correct for same-origin /api/:path* proxy to https://careersphere-backend-jgwz.onrender.com/api/:path* plus SPA fallback /(.*) -> /index.html; ordering is safe (API rule first).
+- Verified frontend API base defaults to /api/v1 with credentialed refresh; backend uses /api/v1 prefix, cookie path /api/v1/auth (HttpOnly/SameSite=Lax/Secure per config), explicit CORS config, 5 MB upload limit enforced. No auth/security logic changed.
+- Verification: frontend 
+pm run typecheck PASS, 
+pm run build PASS, 
+pm run lint PASS (0 errors, 2 existing warnings). No commit/push/deploy/env/cloud/DB actions.
+- Deliverable: docs/review-packets/uat-blocker-resolution-report.md.
+- Status: READY FOR RELEASE AUTHORIZATION (pending explicit commit/push/deploy + post-deploy UAT retest).
+
+## 2026-12-16 — ChatGPT bridge round-trip test (HOLD)
+- Sent bridge-test message to exact conversation https://chatgpt.com/c/6b1bdbce-c0bc-83e8-9954-76882eff41b9 (Review CareerSphere Backend).
+- Captured actual response verbatim in docs/review-packets/bridge-test-chatgpt-response-20261216.txt.
+- Decision: HOLD — NO CODE CHANGES AUTHORIZED. No code changes executed.
+
+## 2026-12-16 — CS-AUTH-001 implementation, push, deployment and review
+- ChatGPT decision on proposal: APPROVE + COMMIT+PUSH AUTHORIZED after tests pass; decision saved in docs/review-packets/cs-auth-001-chatgpt-decision.txt.
+- Implemented only approved files; full backend tests, auth tests, frontend typecheck and build passed; staged diff checked.
+- Committed as `e9a4eb0 fix: restore register route and safe database errors`; pushed normally to origin/main (f92de37..e9a4eb0).
+- Brave production verification: /register redirect PASS; /register/student PASS; invalid registration 422 PASS; health/ready 200 PASS; safe 503 JSON handler live; registration/auth success BLOCKED by production DB operation failure.
+- Sent post-deploy implementation report to exact ChatGPT conversation; captured actual response verbatim in docs/review-packets/cs-auth-001-postdeploy-chatgpt-response-20261216.txt.
+- ChatGPT decision: INVESTIGATE — READ-ONLY ONLY. No code/config/DB/env/cloud/commit/push changes authorized.
+- Read-only investigation completed and saved: docs/review-packets/cs-auth-001-readonly-investigation-report.txt. Render start command/logs, production schema/version and exact exception not accessible; missing migrations not confirmed.
+- Sent investigation report to exact ChatGPT conversation and captured actual response verbatim: docs/review-packets/cs-auth-001-readonly-investigation-chatgpt-response-20261216.txt.
+- ChatGPT decision: **HOLD — OWNER-SIDE VERIFICATION REQUIRED**. Read-only investigation accepted; no further implementation authorized.
+- Owner evidence requested: Render actual Start Command, latest deployment logs with `alembic upgrade head` result, app/migration target DB confirmation (no secrets), and Neon read-only `alembic_version`/expected tables query results.
+- Current gate: STOP. Do not treat missing migrations as confirmed until owner-side evidence establishes it.

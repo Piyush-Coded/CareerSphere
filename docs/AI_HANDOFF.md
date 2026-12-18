@@ -2318,3 +2318,43 @@ Your next task is to review the hosting decision report and settle the provider 
 
 ChatGPT can make mistakes. Check important info.
 ````
+
+## 2026-12-16 — Live student UAT (browser) — BLOCKED
+- Tested deployed frontend: https://career-sphere-eight.vercel.app/ (Brave/browser tool). Read-only; no code/env/DB/deploy changes.
+- PASS: homepage renders.
+- BLOCKING: SPA deep routes return Vercel 404 (/login, /register, /features, /jobs); /api/v1/health and /api/v1/health/ready on Vercel return 404 (rewrite not active). Login/student flows NOT TESTED.
+- Root cause evidence: rontend/vercel.json exists locally but is untracked/not pushed (not deployed).
+- Backend direct check (earlier): GET https://careersphere-backend-jgwz.onrender.com/api/v1/health/ready => 200 {"status":"ready","database":"connected"}; /health timed out once.
+- Evidence: docs/review-packets/student-user-acceptance-report.md, docs/review-packets/student-journey-screenshots/01-05.
+- Next: commit/push rontend/vercel.json (approved content), redeploy Vercel, then rerun full student UAT.
+
+## 2026-12-16 — Brave/ChatGPT bridge verification (no code changes authorized)
+- Verified Brave/browser bridge can open target URL and read page state.
+- Verified exact ChatGPT conversation: URL https://chatgpt.com/c/6b1bdbce-c0bc-83e8-9954-76882eff41b9, title Review CareerSphere Backend.
+- Sent bridge test message from OpenCode via Brave:
+  - CAREERSPHERE-BRIDGE-TEST: OpenCode requests confirmation that the exact review conversation is reachable. Do not authorize any code changes.
+- Received and captured actual ChatGPT response in same conversation (verbatim saved): docs/review-packets/bridge-test-chatgpt-response-20261216.txt.
+- ChatGPT decision: **HOLD — NO CODE CHANGES AUTHORIZED** (bridge test only; no development task authorized by test).
+- Round-trip status: send=PASS, receive/capture=PASS, new-response association=PASS (response followed sent test message in same conversation). No code changes made as part of this test.
+- Next required action (per ChatGPT): submit first real development task proposal (student registration and authentication repair) and wait for explicit APPROVE before executing.
+
+## 2026-12-16 — CS-AUTH-001 proposal/decision (ChatGPT loop)
+- Sent CS-AUTH-001 proposal to exact ChatGPT conversation (Review CareerSphere Backend) via Brave.
+- Proposal saved: docs/review-packets/cs-auth-001-proposal.txt.
+- ChatGPT response (captured): **APPROVE + COMMIT+PUSH AUTHORIZED (after tests pass)** with conditions (investigate shared 500 cause, use local isolated PostgreSQL, preserve auth/security behavior, preserve unrelated worktree changes, stage only intentional files, no force push, no prod env/db/cloud changes). Decision saved: docs/review-packets/cs-auth-001-chatgpt-decision.txt.
+- Note (transparency): rontend/src/app/router.tsx already contains an uncommitted local draft adding /register -> /register/student redirect (matches approved scope) from earlier investigation; not committed/pushed. Will include only if tests pass and staged intentionally.
+- Next action: execute CS-AUTH-001 under approved scope (diagnose/fix shared auth 500, add regression tests, verify deployed flow in Brave), then report back to same ChatGPT conversation.
+
+## 2026-12-16 — CS-AUTH-001 implementation/push/deploy verification
+- Committed and pushed intentionally: commit `e9a4eb0 fix: restore register route and safe database errors`; normal push `f92de37..e9a4eb0 main -> main`; local HEAD and origin/main both `e9a4eb0`.
+- Commit contains only `frontend/src/app/router.tsx`, `backend/app/core/errors.py`, and `backend/tests/test_error_handling.py`. Unrelated dirty docs/untracked review artifacts preserved.
+- Tests before commit: backend auth tests EXIT 0; full backend pytest EXIT 0; frontend typecheck PASS; frontend build EXIT 0; staged diff check clean.
+- Brave production verification: `/register` redirects to `/register/student`; `/register/student` renders; health/ready 200 connected; invalid registration 422 PASS.
+- New safe handler is live: `/api/v1/skills` and bogus login return 503 JSON (not plain-text 500). Synthetic UI registration attempt returned 503; no account/token created; password redacted in network capture.
+- Remaining acceptance BLOCKED: registration success, duplicate 409, valid login 200, invalid login 401, refresh, logout, protected route. Evidence: docs/review-packets/cs-auth-001-postdeploy-report.txt.
+- Sent post-deploy report to exact ChatGPT conversation and captured a new response: docs/review-packets/cs-auth-001-postdeploy-chatgpt-response-20261216.txt.
+- ChatGPT decision: **INVESTIGATE — READ-ONLY ONLY**. Authorized read-only investigation of production DB operation failure. Explicitly prohibited: code/config changes, commits/pushes, production migrations/SQL writes, DB/schema resets, Render env/service changes, cloud changes, auth/security changes. Do not assume missing migrations are confirmed.
+- Read-only investigation completed: docs/review-packets/cs-auth-001-readonly-investigation-report.txt. Findings: Vercel deployment on e9a4eb0 confirmed via GitHub status API; no Render status/check/deployment record; no repo render.yaml/workflow; Render start command/logs/schema/exact exception not accessible; app and Alembic code both read `settings.database_url`; health/ready checks only `SELECT 1`.
+- Status: **HOLD — owner-side verification required**. Investigation report accepted by ChatGPT; no further implementation authorized. Verbatim response: docs/review-packets/cs-auth-001-readonly-investigation-chatgpt-response-20261216.txt.
+- Owner must provide read-only evidence: Render service Settings -> actual Start Command; latest deployment logs showing whether `alembic upgrade head` succeeded/failed; verification that app and migration process target the same intended database (no secrets); Neon SQL Editor results for `to_regclass('public.alembic_version')`, `SELECT version_num FROM alembic_version`, and expected table names in `information_schema.tables`.
+- Prohibited until next explicit ChatGPT decision: code/config changes, commits/pushes, production migrations, SQL writes/schema changes, Render env/service changes, cloud-resource changes. Do not treat missing migrations as confirmed until evidence establishes it.

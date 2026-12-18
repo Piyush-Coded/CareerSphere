@@ -84,3 +84,19 @@
 - Do not create accounts or cloud resources through OpenCode yet.
 - A1 remains blocked until an actual backend URL exists and A1 is explicitly authorized.
 - No GitHub remote, commit, push, staging deployment, production deployment, auth/security change or unrelated project change is authorized.
+
+## 2026-12-16 — Student UAT (live)
+- Result: **BLOCKED** (deployment routing). Homepage renders; /login /register /features /jobs and /api/v1/* on Vercel return 404. Student authenticated flows not testable.
+- Fix needed before retest: push rontend/vercel.json and redeploy Vercel; confirm Render CORS/FRONTEND_URL/COOKIE_SECURE.
+- Report: docs/review-packets/student-user-acceptance-report.md.
+
+## 2026-12-16 — CS-AUTH-001 release state
+- Commit/push: `e9a4eb0` pushed normally to origin/main; unrelated dirty/untracked files preserved.
+- Deployment: Vercel status on e9a4eb0 = success; backend defensive 503 handler confirmed live.
+- PASS: `/register` redirect, `/register/student` render, invalid registration 422, health/ready 200 connected, safe JSON DB errors (no plain-text 500/SQL leak).
+- BLOCKED: all successful auth/session flows (register 201, duplicate 409, login 200/401, refresh, logout, protected route) because DB-backed endpoints return 503 in production.
+- ChatGPT decision after post-deploy report: **INVESTIGATE — READ-ONLY ONLY**.
+- Read-only investigation result: Render start command, deployment logs, production schema, alembic version and exact production exception are not accessible from here; no confirmation of missing migrations. Report saved: docs/review-packets/cs-auth-001-readonly-investigation-report.txt.
+- Current gate: **HOLD — owner-side verification required** (ChatGPT decision after investigation). No further changes authorized.
+- Owner evidence needed: Render actual Start Command and latest deployment logs (`alembic upgrade head` success/failure), confirmation app/migration target same intended DB (no secrets), and Neon read-only results for `alembic_version` table/version plus expected application tables.
+- Verbatim decision: docs/review-packets/cs-auth-001-readonly-investigation-chatgpt-response-20261216.txt.
